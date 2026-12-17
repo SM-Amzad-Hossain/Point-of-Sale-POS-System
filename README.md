@@ -81,6 +81,8 @@ Everything that belongs to a later phase is visible in the navigation with its p
 Full detail: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Phase notes:
 [`docs/phases/PHASE-1.md`](docs/phases/PHASE-1.md) · [`docs/phases/PHASE-2.md`](docs/phases/PHASE-2.md)
 
+Troubleshooting (sign-in, database grants, verifying RLS): [`docs/OPERATIONS.md`](docs/OPERATIONS.md)
+
 ---
 
 ## Project structure
