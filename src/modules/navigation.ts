@@ -75,7 +75,7 @@ export const navigation: NavGroup[] = [
         icon: ShoppingCart,
         module: 'pos',
         phase: 4,
-        status: 'soon',
+        status: 'live',
         description: 'Full-screen counter with barcode scanning, hold bills and instant payment.',
       },
       {
@@ -84,7 +84,7 @@ export const navigation: NavGroup[] = [
         icon: Receipt,
         module: 'sales',
         phase: 4,
-        status: 'soon',
+        status: 'live',
         description: 'Every invoice, payment status and due balance in one ledger.',
       },
       {
@@ -93,7 +93,7 @@ export const navigation: NavGroup[] = [
         icon: RotateCcw,
         module: 'sales',
         phase: 4,
-        status: 'soon',
+        status: 'live',
         description: 'Exchange, wastage exchange, refunds and product returns.',
       },
       {
@@ -102,7 +102,7 @@ export const navigation: NavGroup[] = [
         icon: HandCoins,
         module: 'sales',
         phase: 4,
-        status: 'soon',
+        status: 'live',
         description: 'Collect customer dues and record advance deposits.',
       },
     ],

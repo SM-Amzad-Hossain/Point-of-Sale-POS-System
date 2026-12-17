@@ -28,6 +28,10 @@ import { StockOverview } from './pages/StockOverview'
 import { StockTransfers } from './pages/StockTransfers'
 import { DamageEntries } from './pages/DamageEntries'
 import { StockCounts } from './pages/StockCounts'
+import { PosTerminal } from './pages/PosTerminal'
+import { Sales } from './pages/Sales'
+import { SalesReturns } from './pages/SalesReturns'
+import { CustomerCollections } from './pages/CustomerCollections'
 import { allNavItems } from './modules/navigation'
 
 function RequireAuth() {
@@ -129,6 +133,39 @@ export default function App() {
             element={
               <RequireModule module="activity">
                 <Activity />
+              </RequireModule>
+            }
+          />
+
+          <Route
+            path="pos"
+            element={
+              <RequireModule module="pos">
+                <PosTerminal />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="sales"
+            element={
+              <RequireModule module="sales">
+                <Sales />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="sales/returns"
+            element={
+              <RequireModule module="sales">
+                <SalesReturns />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="sales/collections"
+            element={
+              <RequireModule module="sales">
+                <CustomerCollections />
               </RequireModule>
             }
           />

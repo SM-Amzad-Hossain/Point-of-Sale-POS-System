@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../lib/utils'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -10,17 +10,10 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   containerClassName?: string
 }
 
-export function Input({
-  label,
-  hint,
-  error,
-  leftIcon,
-  rightSlot,
-  className,
-  containerClassName,
-  id,
-  ...props
-}: InputProps) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  { label, hint, error, leftIcon, rightSlot, className, containerClassName, id, ...props },
+  ref,
+) {
   const autoId = useId()
   const inputId = id ?? autoId
 
@@ -38,6 +31,7 @@ export function Input({
           </span>
         ) : null}
         <input
+          ref={ref}
           id={inputId}
           className={cn(
             'h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-sm',
@@ -63,4 +57,4 @@ export function Input({
       ) : null}
     </div>
   )
-}
+})

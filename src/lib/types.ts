@@ -344,3 +344,151 @@ export interface StockMovement {
   note: string | null
   created_at: string
 }
+
+export type SaleStatus = 'completed' | 'voided'
+
+export type ReturnType = 'refund' | 'exchange' | 'wastage'
+
+export interface Sale {
+  id: string
+  invoice_no: string
+  branch_id: string
+  customer_id: string | null
+  cashier_id: string | null
+  shift_id: string | null
+  status: SaleStatus
+  sold_at: string
+  subtotal: number
+  discount: number
+  vat_percent: number
+  vat_amount: number
+  total: number
+  notes: string | null
+  voided_at: string | null
+  void_reason: string | null
+  created_by: string | null
+  created_at: string
+}
+
+export interface SaleBalance extends Sale {
+  paid: number
+  due: number
+}
+
+export interface SaleItem {
+  id: string
+  sale_id: string
+  product_id: string
+  quantity: number
+  unit_price: number
+  unit_cost: number
+  discount: number
+  line_total: number
+}
+
+export interface SalePayment {
+  id: string
+  sale_id: string
+  method: string
+  amount: number
+  reference: string | null
+  paid_at: string
+}
+
+export interface SalesReturn {
+  id: string
+  return_no: string
+  sale_id: string | null
+  branch_id: string
+  customer_id: string | null
+  shift_id: string | null
+  return_type: ReturnType
+  return_date: string
+  restock: boolean
+  total: number
+  applied_to_due: number
+  refund_amount: number
+  refund_method: string | null
+  note: string | null
+  status: string
+  created_by: string | null
+  created_at: string
+}
+
+export interface SalesReturnItem {
+  id: string
+  return_id: string
+  product_id: string
+  quantity: number
+  unit_price: number
+  unit_cost: number
+  line_total: number
+}
+
+export interface CustomerPayment {
+  id: string
+  receipt_no: string
+  customer_id: string
+  branch_id: string | null
+  sale_id: string | null
+  shift_id: string | null
+  amount: number
+  method: string
+  reference: string | null
+  received_at: string
+  note: string | null
+  created_by: string | null
+  created_at: string
+}
+
+export interface CustomerBalance {
+  customer_id: string
+  code: string | null
+  name: string
+  phone: string | null
+  customer_type: string
+  credit_limit: number
+  opening_balance: number
+  sales_total: number
+  sales_due: number
+  payments: number
+  return_credits: number
+  balance: number
+}
+
+export interface CashShift {
+  id: string
+  shift_no: string
+  branch_id: string
+  opened_by: string | null
+  opened_at: string
+  opening_float: number
+  closed_by: string | null
+  closed_at: string | null
+  closing_amount: number | null
+  expected_amount: number | null
+  difference: number | null
+  status: 'open' | 'closed'
+  note: string | null
+  created_at: string
+}
+
+export interface CashShiftSummary extends CashShift {
+  cash_sales: number
+  cash_receipts: number
+  cash_refunds: number
+  expected_cash: number
+}
+
+export interface HeldBill {
+  id: string
+  branch_id: string
+  customer_id: string | null
+  label: string | null
+  items: { product_id: string; quantity: number; unit_price: number; discount?: number }[]
+  discount: number
+  vat_percent: number
+  note: string | null
+  created_by: string | null
+  created_at: string
+}
