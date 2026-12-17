@@ -41,3 +41,6 @@ coverage
 # Public Supabase runtime config (publishable key only — safe to commit)
 !.env
 !.env.example
+
+# TypeScript incremental build info
+*.tsbuildinfo

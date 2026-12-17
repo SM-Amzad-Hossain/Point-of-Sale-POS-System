@@ -36,7 +36,7 @@ audit trail have been exercised end to end.
 
 ---
 
-## Phase 3 — Purchasing & inventory
+## Phase 3 — Purchasing & inventory ✅ Live
 
 - Supplier-wise purchase vouchers, approval and goods receiving
 - Supplier due, advance payments and purchase returns
@@ -44,11 +44,14 @@ audit trail have been exercised end to end.
 - Damage entry, physical stock counts and variance approval
 - Weighted-average valuation, reorder alerts
 
-**Exit criteria:** stock on hand reconciles with purchases, transfers, damages and counts.
+**Exit criteria:** stock on hand reconciles with purchases, transfers, damages and counts. ✅
+
+**Deferred to a later pass:** partial receiving, PO approval workflow, per-product movement history,
+reorder suggestions, document attachments, CSV opening-stock import.
 
 ---
 
-## Phase 4 — Sales & POS terminal
+## Phase 4 — Sales & POS terminal ⏭ Next
 
 - Full-screen POS terminal with barcode scanning and keyboard shortcuts
 - Hold/resume bills, split payments, line and invoice discounts

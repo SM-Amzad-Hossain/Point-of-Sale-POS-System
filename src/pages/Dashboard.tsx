@@ -1,22 +1,30 @@
 import { useQuery } from '@tanstack/react-query'
 import {
+  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
+  Archive,
   Barcode,
+  Boxes,
   Building2,
   Check,
   CheckCircle2,
   Circle,
+  ClipboardList,
   Clock3,
+  CreditCard,
   Gauge,
+  HandCoins,
   Lock,
   MapPin,
   Package,
+  PackageSearch,
   Receipt,
   ShieldCheck,
   Sparkles,
   Store,
   Tags,
+  Truck,
   Users,
   UsersRound,
 } from 'lucide-react'
@@ -28,7 +36,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { useAuth } from '../context/AuthProvider'
 import { useSettings } from '../context/SettingsProvider'
 import { supabase } from '../lib/supabase'
-import type { AuditLog, Customer, Profile } from '../lib/types'
+import type { AuditLog, Customer, Product, Profile, StockOnHand, SupplierBalance } from '../lib/types'
 import { cn, formatDate, greeting, percent, roleMeta, timeAgo } from '../lib/utils'
 import { allNavItems, phases } from '../modules/navigation'
 
@@ -38,6 +46,15 @@ const activityLabels: Record<string, string> = {
   'branch.created': 'added a branch',
   'branch.updated': 'updated a branch',
   'branch.deleted': 'removed a branch',
+  'purchase.created': 'created a purchase voucher',
+  'purchase.received': 'received a purchase voucher',
+  'purchase.cancelled': 'cancelled a purchase voucher',
+  'purchase.return': 'returned goods to a supplier',
+  'supplier.payment': 'recorded a supplier payment',
+  'stock.transfer': 'moved stock between branches',
+  'stock.damage': 'wrote off damaged stock',
+  'stock.count': 'posted a stock count',
+  'stock.adjusted': 'adjusted stock',
   'profile.updated': 'updated their profile',
   'product.created': 'added a product',
   'product.updated': 'updated a product',
@@ -105,6 +122,42 @@ export function Dashboard() {
     },
   })
 
+  const { data: inventory = { stockValue: 0, units: 0, lowStock: 0, outOfStock: 0 } } = useQuery({
+    queryKey: ['dashboard-inventory'],
+    queryFn: async () => {
+      const [stock, products] = await Promise.all([
+        supabase.from('stock_on_hand').select('product_id, quantity, stock_value'),
+        supabase.from('products').select('id, reorder_level, is_active'),
+      ])
+      if (stock.error) throw new Error(stock.error.message)
+      const rows = (stock.data ?? []) as Pick<StockOnHand, 'product_id' | 'quantity' | 'stock_value'>[]
+      const productRows = (products.data ?? []) as Pick<Product, 'id' | 'reorder_level' | 'is_active'>[]
+      const quantityByProduct = new Map<string, number>()
+      for (const row of rows) {
+        quantityByProduct.set(row.product_id, (quantityByProduct.get(row.product_id) ?? 0) + Number(row.quantity))
+      }
+      const active = productRows.filter((product) => product.is_active)
+      return {
+        stockValue: rows.reduce((sum, row) => sum + Number(row.stock_value), 0),
+        units: rows.reduce((sum, row) => sum + Number(row.quantity), 0),
+        lowStock: active.filter((product) => {
+          const quantity = quantityByProduct.get(product.id) ?? 0
+          return quantity > 0 && Number(product.reorder_level) > 0 && quantity <= Number(product.reorder_level)
+        }).length,
+        outOfStock: active.filter((product) => (quantityByProduct.get(product.id) ?? 0) <= 0).length,
+      }
+    },
+  })
+
+  const { data: supplierBalances = [] } = useQuery({
+    queryKey: ['supplier-balances'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('supplier_balances').select('*')
+      if (error) throw new Error(error.message)
+      return (data ?? []) as SupplierBalance[]
+    },
+  })
+
   const { data: activity = [] } = useQuery({
     queryKey: ['activity', 6],
     queryFn: async () => {
@@ -122,6 +175,8 @@ export function Dashboard() {
   const roleInfo = roleMeta(role)
   const receivable = customers.reduce((total, customer) => total + Number(customer.opening_balance), 0)
   const wholesale = customers.filter((customer) => customer.customer_type === 'wholesale').length
+  const payable = supplierBalances.reduce((sum, entry) => sum + Math.max(0, Number(entry.balance)), 0)
+  const suppliersWithDues = supplierBalances.filter((entry) => Number(entry.balance) > 0).length
 
   const checklist = [
     {
@@ -162,10 +217,9 @@ export function Dashboard() {
     {
       title: 'Load opening stock',
       description: 'Receive opening quantities per branch and set reorder levels.',
-      done: false,
+      done: inventory.units > 0,
       to: '/inventory',
       phase: 3,
-      locked: true,
     },
     {
       title: 'Ring up the first sale',
@@ -182,18 +236,25 @@ export function Dashboard() {
 
   const stats = [
     {
+      label: 'Stock value',
+      value: currency(inventory.stockValue, { compact: true }),
+      hint: `${inventory.lowStock} low stock · ${inventory.outOfStock} out of stock`,
+      icon: Boxes,
+      accent: 'from-brand-500/10 to-brand-500/0 text-brand-600',
+    },
+    {
       label: 'Products',
       value: String(catalog.products),
       hint: `${catalog.activeProducts} active · ${catalog.categoriesDefined} categories`,
       icon: Package,
-      accent: 'from-brand-500/10 to-brand-500/0 text-brand-600',
+      accent: 'from-indigo-500/10 to-indigo-500/0 text-indigo-600',
     },
     {
-      label: 'Customers',
-      value: String(customers.length),
-      hint: `${wholesale} wholesale · ${currency(receivable, { compact: true })} receivable`,
-      icon: UsersRound,
-      accent: 'from-indigo-500/10 to-indigo-500/0 text-indigo-600',
+      label: 'Supplier payable',
+      value: currency(payable, { compact: true }),
+      hint: `${suppliersWithDues} suppliers with dues`,
+      icon: HandCoins,
+      accent: 'from-rose-500/10 to-rose-500/0 text-rose-600',
     },
     {
       label: 'Setup progress',
@@ -201,14 +262,6 @@ export function Dashboard() {
       hint: `${completed} of ${checklist.length} checklist items complete`,
       icon: Gauge,
       accent: 'from-sky-500/10 to-sky-500/0 text-sky-600',
-    },
-    {
-      label: 'Your access',
-      value: roleInfo.label,
-      hint: roleInfo.description,
-      icon: ShieldCheck,
-      accent: 'from-amber-500/10 to-amber-500/0 text-amber-600',
-      small: true,
     },
   ]
 
@@ -218,12 +271,13 @@ export function Dashboard() {
   })
   const nextPhase = phases.find((phase) => !livePhases.includes(phase))
 
-  const phaseTwoLinks = [
-    { label: 'Products', to: '/products', icon: Package, meta: `${catalog.products} items` },
-    { label: 'Categories & units', to: '/categories', icon: Tags, meta: `${catalog.categoriesDefined} categories` },
-    { label: 'Barcode studio', to: '/barcode', icon: Barcode, meta: 'Print labels' },
-    { label: 'Customers', to: '/customers', icon: UsersRound, meta: `${customers.length} profiles` },
-    { label: 'Suppliers', to: '/suppliers', icon: Store, meta: 'Vendor directory' },
+  const phaseThreeLinks = [
+    { label: 'Purchase vouchers', to: '/purchases', icon: ClipboardList, meta: 'Draft, receive, track dues' },
+    { label: 'Supplier payments', to: '/purchases/payments', icon: CreditCard, meta: `${currency(payable, { compact: true, decimals: false })} payable` },
+    { label: 'Stock on hand', to: '/inventory', icon: Boxes, meta: `${currency(inventory.stockValue, { compact: true, decimals: false })} valued` },
+    { label: 'Stock transfers', to: '/inventory/transfers', icon: Truck, meta: 'Between branches' },
+    { label: 'Damage entry', to: '/inventory/damages', icon: Archive, meta: 'Write-offs with reasons' },
+    { label: 'Stock counts', to: '/inventory/counts', icon: PackageSearch, meta: 'Variance review' },
   ]
 
   return (
@@ -243,8 +297,8 @@ export function Dashboard() {
               {greeting()}, {profile?.full_name?.split(' ')[0] ?? 'there'}.
             </h1>
             <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-slate-400">
-              {settings?.business_name ?? 'Your business'} now has a searchable catalogue, barcodes and partner
-              records. Purchasing and branch stock arrive next in Phase 3.
+              {settings?.business_name ?? 'Your business'} now runs purchasing, receiving and branch stock end to end.
+              The POS terminal lands next in Phase 4.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11.5px] font-medium text-slate-300 ring-1 ring-inset ring-white/10">
@@ -271,11 +325,11 @@ export function Dashboard() {
               <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
             </Link>
             <Link
-              to="/products"
+              to="/purchases"
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/15 transition hover:bg-white/15"
             >
-              <Package className="h-4 w-4" />
-              Catalogue
+              <ClipboardList className="h-4 w-4" />
+              Purchases
             </Link>
           </div>
         </div>
@@ -292,7 +346,7 @@ export function Dashboard() {
                   <stat.icon className="h-4 w-4" />
                 </span>
               </div>
-              <p className={cn('mt-2 font-bold tracking-tight text-slate-900', stat.small ? 'text-[20px]' : 'text-[26px]')}>
+              <p className="mt-2 text-[26px] font-bold tracking-tight text-slate-900">
                 {stat.value}
               </p>
               <p className="mt-1 line-clamp-2 text-[12px] text-slate-500">{stat.hint}</p>
@@ -406,13 +460,13 @@ export function Dashboard() {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>New in Phase 2</CardTitle>
-                <CardDescription>Catalogue and partners are live.</CardDescription>
+                <CardTitle>New in Phase 3</CardTitle>
+                <CardDescription>Purchasing and inventory are live.</CardDescription>
               </div>
               <Badge tone="brand">Live</Badge>
             </CardHeader>
             <CardContent className="space-y-1 pt-2">
-              {phaseTwoLinks.map((link) => (
+              {phaseThreeLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
