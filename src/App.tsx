@@ -21,6 +21,13 @@ import { SettingsBusiness } from './pages/SettingsBusiness'
 import { Suppliers } from './pages/Suppliers'
 import { Signup } from './pages/Signup'
 import { Team } from './pages/Team'
+import { Purchases } from './pages/Purchases'
+import { PurchaseReturns } from './pages/PurchaseReturns'
+import { SupplierPayments } from './pages/SupplierPayments'
+import { StockOverview } from './pages/StockOverview'
+import { StockTransfers } from './pages/StockTransfers'
+import { DamageEntries } from './pages/DamageEntries'
+import { StockCounts } from './pages/StockCounts'
 import { allNavItems } from './modules/navigation'
 
 function RequireAuth() {
@@ -122,6 +129,63 @@ export default function App() {
             element={
               <RequireModule module="activity">
                 <Activity />
+              </RequireModule>
+            }
+          />
+
+          <Route
+            path="purchases"
+            element={
+              <RequireModule module="purchases">
+                <Purchases />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="purchases/payments"
+            element={
+              <RequireModule module="purchases">
+                <SupplierPayments />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="purchases/returns"
+            element={
+              <RequireModule module="purchases">
+                <PurchaseReturns />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="inventory"
+            element={
+              <RequireModule module="inventory">
+                <StockOverview />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="inventory/transfers"
+            element={
+              <RequireModule module="inventory">
+                <StockTransfers />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="inventory/damages"
+            element={
+              <RequireModule module="inventory">
+                <DamageEntries />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="inventory/counts"
+            element={
+              <RequireModule module="inventory">
+                <StockCounts />
               </RequireModule>
             }
           />

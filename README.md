@@ -4,7 +4,8 @@ A multi-branch retail operating suite: barcode point of sale, purchasing, invent
 supplier ledgers, double-entry accounts, financial reporting and a public-facing website.
 
 Built in **seven deliberate phases** so each module is exercised end to end before the next one lands.
-**Phases 1–2 are live**: foundation & access control, plus the catalogue and partner directory.
+**Phases 1–3 are live**: foundation & access control, the catalogue and partner directory, and
+purchasing with branch-level inventory.
 
 | | |
 |---|---|
@@ -37,7 +38,7 @@ npm run dev        # http://localhost:5173
 
 ---
 
-## What is live today (Phases 1–2)
+## What is live today (Phases 1–3)
 
 - **Authentication** — email/password sign-in, persisted sessions, self-service password change.
 - **Role-based access** — five roles (admin, manager, accountant, cashier, storekeeper) enforced in the
@@ -61,6 +62,20 @@ npm run dev        # http://localhost:5173
 - **Suppliers** — vendor directory with contact person and opening payables.
 - **Auto-numbering** — `SKU-0001`, `CUS-0001`, `SUP-0001` issued by database counters.
 
+### Purchasing & inventory (Phase 3)
+
+- **Purchase vouchers** — supplier-wise drafts, VAT-aware totals, goods receiving that posts stock,
+  cancellation before receipt, dues per voucher.
+- **Supplier payments** — payments against a voucher or unrecorded advances, with a live supplier ledger.
+- **Purchase returns** — credit goods back to a supplier and reduce the payable.
+- **Stock on hand** — branch-wise quantity, weighted-average cost and value, low-stock and out-of-stock
+  states, and reasoned adjustments.
+- **Stock transfers** — move stock between outlets and the warehouse at source average cost.
+- **Damage entry** — write off unsellable stock with a mandatory reason.
+- **Stock counts** — count sheets with live variance review; posted variances adjust the ledger.
+- **One ledger** — every quantity is derived from append-only `stock_movements`; documents are written
+  only through guarded Postgres functions, never directly by the client.
+
 Everything that belongs to a later phase is visible in the navigation with its phase badge and opens a
 "coming next" page that explains exactly what that phase delivers.
 
@@ -72,8 +87,8 @@ Everything that belongs to a later phase is visible in the navigation with its p
 |---|---|---|
 | 1 | Foundation & access control | ✅ Live |
 | 2 | Catalogue & partners (products, categories, barcodes, customers, suppliers) | ✅ Live |
-| 3 | Purchasing & inventory | Next |
-| 4 | Sales & POS terminal | Planned |
+| 3 | Purchasing & inventory (purchases, payments, returns, stock, transfers, damages, counts) | ✅ Live |
+| 4 | Sales & POS terminal | Next |
 | 5 | Accounts & finance | Planned |
 | 6 | Reports & statements | Planned |
 | 7 | Public website & messaging | Planned |

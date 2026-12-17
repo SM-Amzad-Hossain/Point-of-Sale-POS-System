@@ -143,13 +143,13 @@ export const navigation: NavGroup[] = [
     label: 'Purchasing',
     items: [
       {
-        label: 'Purchase Orders',
+        label: 'Purchase Vouchers',
         to: '/purchases',
         icon: ClipboardList,
         module: 'purchases',
         phase: 3,
-        status: 'soon',
-        description: 'Supplier-wise purchase vouchers with approval and receiving.',
+        status: 'live',
+        description: 'Supplier-wise purchase vouchers with receiving and dues tracking.',
       },
       {
         label: 'Supplier Payments',
@@ -157,7 +157,7 @@ export const navigation: NavGroup[] = [
         icon: CreditCard,
         module: 'purchases',
         phase: 3,
-        status: 'soon',
+        status: 'live',
         description: 'Settle supplier dues or record advance payments.',
       },
       {
@@ -166,7 +166,7 @@ export const navigation: NavGroup[] = [
         icon: ArrowLeftRight,
         module: 'purchases',
         phase: 3,
-        status: 'soon',
+        status: 'live',
         description: 'Return damaged or excess goods and adjust supplier balance.',
       },
     ],
@@ -175,12 +175,12 @@ export const navigation: NavGroup[] = [
     label: 'Inventory',
     items: [
       {
-        label: 'Stock Overview',
+        label: 'Stock on Hand',
         to: '/inventory',
         icon: Boxes,
         module: 'inventory',
         phase: 3,
-        status: 'soon',
+        status: 'live',
         description: 'Branch-wise stock on hand, valuation and movement.',
       },
       {
@@ -189,7 +189,7 @@ export const navigation: NavGroup[] = [
         icon: Truck,
         module: 'inventory',
         phase: 3,
-        status: 'soon',
+        status: 'live',
         description: 'Move stock between outlets and the central warehouse.',
       },
       {
@@ -198,16 +198,16 @@ export const navigation: NavGroup[] = [
         icon: Archive,
         module: 'inventory',
         phase: 3,
-        status: 'soon',
+        status: 'live',
         description: 'Write off damaged goods with reason and approval trail.',
       },
       {
-        label: 'Stock Count',
+        label: 'Stock Counts',
         to: '/inventory/counts',
         icon: PackageSearch,
         module: 'inventory',
         phase: 3,
-        status: 'soon',
+        status: 'live',
         description: 'Physical counts with variance review and adjustments.',
       },
     ],

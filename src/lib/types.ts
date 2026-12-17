@@ -157,3 +157,190 @@ export interface Supplier {
   created_at: string
   updated_at: string
 }
+
+export type DocumentStatus = 'draft' | 'received' | 'posted' | 'cancelled'
+
+export type StockMovementType =
+  | 'opening'
+  | 'purchase'
+  | 'purchase_return'
+  | 'transfer_in'
+  | 'transfer_out'
+  | 'damage'
+  | 'adjustment'
+  | 'sale'
+  | 'sale_return'
+
+export type PaymentMethod = 'cash' | 'bank' | 'mobile' | 'cheque'
+
+export interface PurchaseOrder {
+  id: string
+  order_no: string
+  supplier_id: string
+  branch_id: string
+  status: DocumentStatus
+  order_date: string
+  received_at: string | null
+  subtotal: number
+  discount: number
+  vat_percent: number
+  vat_amount: number
+  total: number
+  notes: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PurchaseOrderItem {
+  id: string
+  order_id: string
+  product_id: string
+  quantity: number
+  unit_cost: number
+  line_total: number
+}
+
+export interface PurchaseOrderBalance {
+  id: string
+  order_no: string
+  supplier_id: string
+  branch_id: string
+  status: DocumentStatus
+  total: number
+  paid: number
+  due: number
+}
+
+export interface SupplierPayment {
+  id: string
+  payment_no: string
+  supplier_id: string
+  branch_id: string
+  purchase_order_id: string | null
+  amount: number
+  method: PaymentMethod
+  reference: string | null
+  paid_at: string
+  note: string | null
+  created_at: string
+}
+
+export interface PurchaseReturn {
+  id: string
+  return_no: string
+  supplier_id: string
+  branch_id: string
+  purchase_order_id: string | null
+  status: DocumentStatus
+  return_date: string
+  total: number
+  reason: string | null
+  created_at: string
+}
+
+export interface PurchaseReturnItem {
+  id: string
+  return_id: string
+  product_id: string
+  quantity: number
+  unit_cost: number
+  line_total: number
+}
+
+export interface StockTransfer {
+  id: string
+  transfer_no: string
+  from_branch_id: string
+  to_branch_id: string
+  status: DocumentStatus
+  transfer_date: string
+  total_value: number
+  note: string | null
+  created_at: string
+}
+
+export interface StockTransferItem {
+  id: string
+  transfer_id: string
+  product_id: string
+  quantity: number
+  unit_cost: number
+  line_total: number
+}
+
+export interface DamageEntry {
+  id: string
+  damage_no: string
+  branch_id: string
+  status: DocumentStatus
+  damage_date: string
+  reason: string
+  total_cost: number
+  notes: string | null
+  created_at: string
+}
+
+export interface DamageEntryItem {
+  id: string
+  damage_id: string
+  product_id: string
+  quantity: number
+  unit_cost: number
+  line_total: number
+}
+
+export interface StockCount {
+  id: string
+  count_no: string
+  branch_id: string
+  status: DocumentStatus
+  count_date: string
+  total_variance_value: number
+  note: string | null
+  created_at: string
+}
+
+export interface StockCountItem {
+  id: string
+  count_id: string
+  product_id: string
+  system_qty: number
+  counted_qty: number
+  variance: number
+  unit_cost: number
+  variance_value: number
+}
+
+export interface StockOnHand {
+  branch_id: string
+  product_id: string
+  quantity: number
+  avg_cost: number
+  stock_value: number
+}
+
+export interface SupplierBalance {
+  supplier_id: string
+  code: string | null
+  name: string
+  opening_balance: number
+  purchases: number
+  payments: number
+  returns: number
+  balance: number
+}
+
+export interface StockMovement {
+  id: number
+  branch_id: string
+  product_id: string
+  quantity: number
+  unit_cost: number
+  movement_type: StockMovementType
+  reference_type: string | null
+  reference_id: string | null
+  reference_no: string | null
+  note: string | null
+  created_at: string
+}
