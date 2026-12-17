@@ -1,0 +1,102 @@
+# Delivery roadmap
+
+Seven phases, shipped in order. A phase is only marked **live** once its schema, UI, permissions and
+audit trail have been exercised end to end.
+
+---
+
+## Phase 1 — Foundation & access control ✅ Live
+
+- Email/password auth with persisted sessions and password change
+- Five roles enforced in UI + RLS (admin, manager, accountant, cashier, storekeeper)
+- Branches: outlets, warehouses, head office, main-branch rules
+- Business identity, logo, currency, VAT, document numbering, fiscal year
+- Team directory with role/branch assignment and suspension
+- Append-only audit trail with a detail viewer
+- App shell: collapsible branch-aware navigation, profile, roadmap, access denied, 404
+
+**Exit criteria:** a new workspace can be configured, staffed and audited without touching SQL.
+
+---
+
+## Phase 2 — Catalogue & partners
+
+- Product master: SKU, barcode, category, brand, unit, cost, selling price, VAT, reorder level
+- Categories, brands, units of measure
+- Barcode generation, bulk label printing, assignment
+- Customer profiles: contact, credit limit, opening due, price tier
+- Supplier directory: contact, payables, supply history
+- CSV import/export for products and partners
+- Global search (`⌘K`) powered by the catalogue
+
+**Exit criteria:** a shop's full product and partner data can be loaded and searched.
+
+---
+
+## Phase 3 — Purchasing & inventory
+
+- Supplier-wise purchase vouchers, approval and goods receiving
+- Supplier due, advance payments and purchase returns
+- Branch stock ledger, transfers between outlets and warehouse
+- Damage entry, physical stock counts and variance approval
+- Weighted-average valuation, reorder alerts
+
+**Exit criteria:** stock on hand reconciles with purchases, transfers, damages and counts.
+
+---
+
+## Phase 4 — Sales & POS terminal
+
+- Full-screen POS terminal with barcode scanning and keyboard shortcuts
+- Hold/resume bills, split payments, line and invoice discounts
+- Sales invoices with due balance and advance collection
+- Returns: exchange, wastage exchange, refunds, wastage
+- Thermal receipt printing and reprint from history
+- Cashier shift open/close and cash drawer reconciliation
+
+**Exit criteria:** a complete trading day can be rung, refunded and closed on one terminal.
+
+---
+
+## Phase 5 — Accounts & finance
+
+- Chart of accounts with groups and ledgers
+- Journal, contra, payment and receipt vouchers
+- Bank and cash accounts with running balances
+- Income/expenditure tracking and party reconciliation
+- Automatic posting from sales and purchase vouchers
+
+**Exit criteria:** every operational voucher produces a balanced double entry.
+
+---
+
+## Phase 6 — Reports & statements
+
+- Daily sales and purchase summaries
+- Product-wise and supplier-wise stock reports
+- Cash report, due report, customer and supplier statements
+- Low-stock and product-movement alerts
+- Sales, purchase, return and damage reports
+- Profit & loss, balance sheet, tax-ready exports (CSV/PDF)
+
+**Exit criteria:** an accountant can produce month-end statements from the app alone.
+
+---
+
+## Phase 7 — Public website & messaging
+
+- Public site: noticeboard, events, gallery, employee profiles, contact form
+- SMS and email notifications for dues, receipts and low stock
+- Backup, restore and scheduled exports
+- Custom report builder and saved report views
+
+**Exit criteria:** the business can publish content and notify customers without a developer.
+
+---
+
+## Working agreement
+
+1. **Schema first** — migration applied and verified before UI work starts.
+2. **Permissions in the database** — every table ships with RLS, not just UI guards.
+3. **Audit everything** — each mutation writes an activity entry.
+4. **Preview before claiming done** — the app is run and exercised after each phase.
