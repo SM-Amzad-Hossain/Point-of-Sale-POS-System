@@ -51,7 +51,7 @@ reorder suggestions, document attachments, CSV opening-stock import.
 
 ---
 
-## Phase 4 — Sales & POS terminal ⏭ Next
+## Phase 4 — Sales & POS terminal ✅ Live
 
 - Full-screen POS terminal with barcode scanning and keyboard shortcuts
 - Hold/resume bills, split payments, line and invoice discounts
@@ -60,11 +60,14 @@ reorder suggestions, document attachments, CSV opening-stock import.
 - Thermal receipt printing and reprint from history
 - Cashier shift open/close and cash drawer reconciliation
 
-**Exit criteria:** a complete trading day can be rung, refunded and closed on one terminal.
+**Exit criteria:** a complete trading day can be rung, refunded and closed on one terminal. ✅
+
+**Deferred to a later pass:** offline selling, direct ESC/POS printing, gift vouchers, layaway,
+line-level discount UI, cashier branch locking, petty cash in/out.
 
 ---
 
-## Phase 5 — Accounts & finance
+## Phase 5 — Accounts & finance ⏭ Next
 
 - Chart of accounts with groups and ledgers
 - Journal, contra, payment and receipt vouchers

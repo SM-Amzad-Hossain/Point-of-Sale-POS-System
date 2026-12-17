@@ -4,8 +4,8 @@ A multi-branch retail operating suite: barcode point of sale, purchasing, invent
 supplier ledgers, double-entry accounts, financial reporting and a public-facing website.
 
 Built in **seven deliberate phases** so each module is exercised end to end before the next one lands.
-**Phases 1–3 are live**: foundation & access control, the catalogue and partner directory, and
-purchasing with branch-level inventory.
+**Phases 1–4 are live**: foundation & access control, catalogue and partners, purchasing with
+branch-level inventory, and selling through the POS terminal with dues, returns and cash shifts.
 
 | | |
 |---|---|
@@ -38,7 +38,7 @@ npm run dev        # http://localhost:5173
 
 ---
 
-## What is live today (Phases 1–3)
+## What is live today (Phases 1–4)
 
 - **Authentication** — email/password sign-in, persisted sessions, self-service password change.
 - **Role-based access** — five roles (admin, manager, accountant, cashier, storekeeper) enforced in the
@@ -76,6 +76,17 @@ npm run dev        # http://localhost:5173
 - **One ledger** — every quantity is derived from append-only `stock_movements`; documents are written
   only through guarded Postgres functions, never directly by the client.
 
+### Sales & POS (Phase 4)
+
+- **POS terminal** — barcode-first selling, category browsing, live stock badges, wholesale repricing,
+  invoice discount/VAT, split tenders, change, hold/resume bills, keyboard shortcuts.
+- **Invoices** — searchable ledger with paid/due/voided states, printable 80 mm receipts, due collection.
+- **Returns & exchanges** — against an invoice or unlinked, refund/exchange/wastage, restock control,
+  due-offset before refund.
+- **Due collection** — customer balances, credit limits, advances, receipts and invoice allocation.
+- **Cash shifts** — open with a float, sell, close against counted cash; expected drawer vs difference.
+- **Voiding** — admin/manager only, with stock restoration and a reason on the audit trail.
+
 Everything that belongs to a later phase is visible in the navigation with its phase badge and opens a
 "coming next" page that explains exactly what that phase delivers.
 
@@ -88,8 +99,8 @@ Everything that belongs to a later phase is visible in the navigation with its p
 | 1 | Foundation & access control | ✅ Live |
 | 2 | Catalogue & partners (products, categories, barcodes, customers, suppliers) | ✅ Live |
 | 3 | Purchasing & inventory (purchases, payments, returns, stock, transfers, damages, counts) | ✅ Live |
-| 4 | Sales & POS terminal | Next |
-| 5 | Accounts & finance | Planned |
+| 4 | Sales & POS terminal (terminal, invoices, returns, dues, shifts) | ✅ Live |
+| 5 | Accounts & finance | Next |
 | 6 | Reports & statements | Planned |
 | 7 | Public website & messaging | Planned |
 

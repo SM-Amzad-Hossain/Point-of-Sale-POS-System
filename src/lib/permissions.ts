@@ -38,7 +38,7 @@ export function can(role: UserRole | null | undefined, module: ModuleKey) {
   return matrix[role].includes(module)
 }
 
-export type WriteArea = 'catalog' | 'customers' | 'suppliers' | 'purchases' | 'inventory' | 'settings' | 'team'
+export type WriteArea = 'catalog' | 'customers' | 'suppliers' | 'purchases' | 'inventory' | 'sales' | 'settings' | 'team'
 
 const writeMatrix: Record<WriteArea, UserRole[]> = {
   catalog: ['admin', 'manager', 'storekeeper'],
@@ -46,6 +46,7 @@ const writeMatrix: Record<WriteArea, UserRole[]> = {
   suppliers: ['admin', 'manager', 'storekeeper'],
   purchases: ['admin', 'manager', 'storekeeper'],
   inventory: ['admin', 'manager', 'storekeeper'],
+  sales: ['admin', 'manager', 'cashier'],
   settings: ['admin'],
   team: ['admin'],
 }

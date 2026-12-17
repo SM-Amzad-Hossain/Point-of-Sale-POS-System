@@ -20,11 +20,14 @@ import {
   Package,
   PackageSearch,
   Receipt,
+  RotateCcw,
   ShieldCheck,
+  ShoppingCart,
   Sparkles,
   Store,
   Tags,
   Truck,
+  Wallet,
   Users,
   UsersRound,
 } from 'lucide-react'
@@ -55,6 +58,12 @@ const activityLabels: Record<string, string> = {
   'stock.damage': 'wrote off damaged stock',
   'stock.count': 'posted a stock count',
   'stock.adjusted': 'adjusted stock',
+  'sale.completed': 'rang up a sale',
+  'sale.voided': 'voided an invoice',
+  'sale.return': 'processed a sales return',
+  'customer.payment': 'received a customer payment',
+  'shift.opened': 'opened a cash shift',
+  'shift.closed': 'closed a cash shift',
   'profile.updated': 'updated their profile',
   'product.created': 'added a product',
   'product.updated': 'updated a product',
@@ -158,6 +167,26 @@ export function Dashboard() {
     },
   })
 
+  const { data: salesSnapshot = { todayTotal: 0, todayCount: 0, totalCount: 0, closedShifts: 0 } } = useQuery({
+    queryKey: ['dashboard-sales'],
+    queryFn: async () => {
+      const start = new Date()
+      start.setHours(0, 0, 0, 0)
+      const [today, all, shifts] = await Promise.all([
+        supabase.from('sale_balances').select('total').gte('sold_at', start.toISOString()).eq('status', 'completed'),
+        supabase.from('sales').select('id', { count: 'exact', head: true }),
+        supabase.from('cash_shifts').select('id', { count: 'exact', head: true }).eq('status', 'closed'),
+      ])
+      const rows = (today.data ?? []) as { total: number }[]
+      return {
+        todayTotal: rows.reduce((sum, row) => sum + Number(row.total), 0),
+        todayCount: rows.length,
+        totalCount: all.count ?? 0,
+        closedShifts: shifts.count ?? 0,
+      }
+    },
+  })
+
   const { data: activity = [] } = useQuery({
     queryKey: ['activity', 6],
     queryFn: async () => {
@@ -178,7 +207,7 @@ export function Dashboard() {
   const payable = supplierBalances.reduce((sum, entry) => sum + Math.max(0, Number(entry.balance)), 0)
   const suppliersWithDues = supplierBalances.filter((entry) => Number(entry.balance) > 0).length
 
-  const checklist = [
+  const checklist: { title: string; description: string; done: boolean; to: string; phase: number; locked?: boolean }[] = [
     {
       title: 'Complete the business profile',
       description: 'Trading name, address and contact details appear on every receipt.',
@@ -224,10 +253,16 @@ export function Dashboard() {
     {
       title: 'Ring up the first sale',
       description: 'Open the POS terminal, scan a barcode and take payment.',
-      done: false,
+      done: salesSnapshot.totalCount > 0,
       to: '/pos',
       phase: 4,
-      locked: true,
+    },
+    {
+      title: 'Reconcile a cash shift',
+      description: 'Open a shift, trade, then close it against the counted drawer.',
+      done: salesSnapshot.closedShifts > 0,
+      to: '/sales',
+      phase: 4,
     },
   ]
 
@@ -257,10 +292,10 @@ export function Dashboard() {
       accent: 'from-rose-500/10 to-rose-500/0 text-rose-600',
     },
     {
-      label: 'Setup progress',
-      value: `${progress}%`,
-      hint: `${completed} of ${checklist.length} checklist items complete`,
-      icon: Gauge,
+      label: "Today's sales",
+      value: currency(salesSnapshot.todayTotal, { compact: true }),
+      hint: `${salesSnapshot.todayCount} invoices rung today`,
+      icon: Receipt,
       accent: 'from-sky-500/10 to-sky-500/0 text-sky-600',
     },
   ]
@@ -271,13 +306,13 @@ export function Dashboard() {
   })
   const nextPhase = phases.find((phase) => !livePhases.includes(phase))
 
-  const phaseThreeLinks = [
-    { label: 'Purchase vouchers', to: '/purchases', icon: ClipboardList, meta: 'Draft, receive, track dues' },
-    { label: 'Supplier payments', to: '/purchases/payments', icon: CreditCard, meta: `${currency(payable, { compact: true, decimals: false })} payable` },
+  const phaseFourLinks = [
+    { label: 'POS terminal', to: '/pos', icon: ShoppingCart, meta: 'Scan, hold, split payment' },
+    { label: 'Sales & invoices', to: '/sales', icon: Receipt, meta: `${salesSnapshot.totalCount} invoices` },
+    { label: 'Returns & exchanges', to: '/sales/returns', icon: RotateCcw, meta: 'Refund, exchange, wastage' },
+    { label: 'Due collection', to: '/sales/collections', icon: Wallet, meta: `${currency(receivable, { compact: true, decimals: false })} receivable` },
+    { label: 'Purchase vouchers', to: '/purchases', icon: ClipboardList, meta: 'Supplier purchasing' },
     { label: 'Stock on hand', to: '/inventory', icon: Boxes, meta: `${currency(inventory.stockValue, { compact: true, decimals: false })} valued` },
-    { label: 'Stock transfers', to: '/inventory/transfers', icon: Truck, meta: 'Between branches' },
-    { label: 'Damage entry', to: '/inventory/damages', icon: Archive, meta: 'Write-offs with reasons' },
-    { label: 'Stock counts', to: '/inventory/counts', icon: PackageSearch, meta: 'Variance review' },
   ]
 
   return (
@@ -297,8 +332,8 @@ export function Dashboard() {
               {greeting()}, {profile?.full_name?.split(' ')[0] ?? 'there'}.
             </h1>
             <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-slate-400">
-              {settings?.business_name ?? 'Your business'} now runs purchasing, receiving and branch stock end to end.
-              The POS terminal lands next in Phase 4.
+              {settings?.business_name ?? 'Your business'} now sells, collects and reconciles in one place — barcode
+              counter, dues, returns and cash shifts. Accounts and reporting land next.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11.5px] font-medium text-slate-300 ring-1 ring-inset ring-white/10">
@@ -325,11 +360,11 @@ export function Dashboard() {
               <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
             </Link>
             <Link
-              to="/purchases"
+              to="/sales"
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/15 transition hover:bg-white/15"
             >
-              <ClipboardList className="h-4 w-4" />
-              Purchases
+              <Receipt className="h-4 w-4" />
+              Sales
             </Link>
           </div>
         </div>
@@ -460,13 +495,13 @@ export function Dashboard() {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>New in Phase 3</CardTitle>
-                <CardDescription>Purchasing and inventory are live.</CardDescription>
+                <CardTitle>New in Phase 4</CardTitle>
+                <CardDescription>Selling is live end to end.</CardDescription>
               </div>
               <Badge tone="brand">Live</Badge>
             </CardHeader>
             <CardContent className="space-y-1 pt-2">
-              {phaseThreeLinks.map((link) => (
+              {phaseFourLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
