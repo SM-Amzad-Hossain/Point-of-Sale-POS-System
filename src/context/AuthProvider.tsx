@@ -13,6 +13,7 @@ interface AuthContextValue {
   session: Session | null
   user: User | null
   profile: Profile | null
+  profileError: string | null
   role: UserRole | null
   loading: boolean
   signIn: (email: string, password: string) => Promise<void>
@@ -37,6 +38,7 @@ const friendlyAuthError = (message: string) => {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [profileError, setProfileError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const mounted = useRef(true)
 
@@ -44,12 +46,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()
     if (error) {
       console.error('Unable to load profile', error.message)
+      if (mounted.current) {
+        setProfileError(error.message)
+        setProfile(null)
+      }
       return
     }
 
     if (!data) {
       // The database trigger normally creates the profile; this heals legacy accounts.
-      const { data: created } = await supabase
+      const { data: created, error: insertError } = await supabase
         .from('profiles')
         .insert({
           id: user.id,
@@ -59,11 +65,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
         .select('*')
         .maybeSingle()
-      if (mounted.current) setProfile((created as Profile | null) ?? null)
+
+      if (insertError) {
+        console.error('Unable to create profile', insertError.message)
+        if (mounted.current) {
+          setProfileError(insertError.message)
+          setProfile(null)
+        }
+        return
+      }
+
+      if (mounted.current) {
+        setProfileError(null)
+        setProfile((created as Profile | null) ?? null)
+      }
       return
     }
 
-    if (mounted.current) setProfile(data as Profile)
+    if (mounted.current) {
+      setProfileError(null)
+      setProfile(data as Profile)
+    }
   }, [])
 
   useEffect(() => {
@@ -84,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(nextSession)
       if (event === 'SIGNED_OUT' || !nextSession?.user) {
         setProfile(null)
+        setProfileError(null)
         return
       }
       // Defer: awaiting Supabase calls inside the auth callback can deadlock token refresh.
@@ -124,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
     setProfile(null)
+    setProfileError(null)
     setSession(null)
   }, [])
 
@@ -153,6 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       profile,
+      profileError,
       role: profile?.role ?? null,
       loading,
       signIn,
@@ -161,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshProfile,
       updateProfile,
     }),
-    [session, profile, loading, signIn, signUp, signOut, refreshProfile, updateProfile],
+    [session, profile, profileError, loading, signIn, signUp, signOut, refreshProfile, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
