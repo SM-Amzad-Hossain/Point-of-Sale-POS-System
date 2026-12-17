@@ -4,9 +4,9 @@ A multi-branch retail operating suite: barcode point of sale, purchasing, invent
 supplier ledgers, double-entry accounts, financial reporting and a public-facing website.
 
 Built in **seven deliberate phases** so each module is exercised end to end before the next one lands.
-**Phases 1–5 are live**: foundation & access control, catalogue and partners, purchasing with
-branch-level inventory, selling through the POS terminal with dues, returns and cash shifts, and a
-double-entry finance ledger with statements.
+**Phases 1–6 are live**: foundation & access control, catalogue and partners, purchasing with
+branch-level inventory, selling through the POS terminal with dues, returns and cash shifts, a
+double-entry finance ledger, and the reporting suite on top of all of it.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ the host-level `404 NOT_FOUND` on refresh, environment variables and Supabase Au
 
 ---
 
-## What is live today (Phases 1–4)
+## What is live today (Phases 1–6)
 
 - **Authentication** — email/password sign-in, persisted sessions, self-service password change.
 - **Role-based access** — five roles (admin, manager, accountant, cashier, storekeeper) enforced in the
@@ -105,6 +105,18 @@ the host-level `404 NOT_FOUND` on refresh, environment variables and Supabase Au
 - **Statements** — trial balance, income statement, balance sheet, general ledger per account and
   receivable/payable ageing (0–30 / 31–60 / 61–90 / 90+), all with date presets.
 
+### Reports & statements (Phase 6)
+
+- **Sales report** — day-by-day takings, payment mix, cashier performance, top products with margin,
+  returns and the period VAT position.
+- **Purchase report** — supplier-wise purchases, input VAT, returns, payments and outstanding.
+- **Stock report** — valuation at weighted average cost, low/out-of-stock lists, movement by type,
+  busiest products and slow movers (60+ days without a sale).
+- **Cash & shifts** — drawer and bank balances, every movement, shift reconciliation variances,
+  expenses paid and other income.
+- **Party statements** — running customer and supplier statements that tie exactly to the ledgers.
+- Every report prints through the A4 stylesheet and exports CSV (UTF-8 with BOM, Excel-safe).
+
 Everything that belongs to a later phase is visible in the navigation with its phase badge and opens a
 "coming next" page that explains exactly what that phase delivers.
 
@@ -119,13 +131,13 @@ Everything that belongs to a later phase is visible in the navigation with its p
 | 3 | Purchasing & inventory (purchases, payments, returns, stock, transfers, damages, counts) | ✅ Live |
 | 4 | Sales & POS terminal (terminal, invoices, returns, dues, shifts) | ✅ Live |
 | 5 | Accounts & finance (COA, journals, expenses, banks, statements) | ✅ Live |
-| 6 | Reports & statements | Next |
-| 7 | Public website & messaging | Planned |
+| 6 | Reports & statements (sales, purchase, stock, cash, statements) | ✅ Live |
+| 7 | Public website & messaging | Next |
 
 Full detail: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Phase notes:
 [`docs/phases/PHASE-1.md`](docs/phases/PHASE-1.md) · [`docs/phases/PHASE-2.md`](docs/phases/PHASE-2.md) ·
 [`docs/phases/PHASE-3.md`](docs/phases/PHASE-3.md) · [`docs/phases/PHASE-4.md`](docs/phases/PHASE-4.md) ·
-[`docs/phases/PHASE-5.md`](docs/phases/PHASE-5.md)
+[`docs/phases/PHASE-5.md`](docs/phases/PHASE-5.md) · [`docs/phases/PHASE-6.md`](docs/phases/PHASE-6.md)
 
 Troubleshooting (sign-in, database grants, verifying RLS): [`docs/OPERATIONS.md`](docs/OPERATIONS.md)
 
@@ -142,12 +154,12 @@ src/
 │   └── ui/         Button, Input, Select, Textarea, Card, Badge, Modal, Switch, Avatar…
 ├── context/        AuthProvider (session + profile), SettingsProvider (business + branch)
 ├── lib/            supabase client, permissions + write matrix, ledger maths (finance.ts),
-│                   barcode helpers, types, formatters
+│                   report maths + CSV export (reports.ts), barcode helpers, types, formatters
 ├── modules/        navigation registry (the single source of truth for modules & phases)
 └── pages/          Dashboard, Products, Categories, BarcodeStudio, Customers, Suppliers,
                     Settings, Branches, Team, Profile, Activity, Roadmap, ComingSoon,
                     ChartOfAccounts, JournalVouchers, Expenses, OtherIncome, BankAndCash,
-                    FinancialReports…
+                    FinancialReports, reports/ (Sales, Purchase, Stock, Cash, Statements)…
 docs/               roadmap and per-phase delivery notes
 ```
 
