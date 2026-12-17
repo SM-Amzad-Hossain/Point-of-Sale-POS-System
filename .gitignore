@@ -1,0 +1,43 @@
+# dependencies
+node_modules
+.pnp
+.pnp.js
+
+# build output
+dist
+dist-ssr
+build
+*.local
+
+# env — only the public Vite keys live in .env (see .env.example)
+.env
+.env.*.local
+
+# editor / os
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# caches
+.cache
+.turbo
+.vite
+coverage
+
+# Public Supabase runtime config (publishable key only — safe to commit)
+!.env
+!.env.example
