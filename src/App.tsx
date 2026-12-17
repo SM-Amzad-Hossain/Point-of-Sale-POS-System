@@ -38,6 +38,11 @@ import { BankAndCash } from './pages/BankAndCash'
 import { Expenses } from './pages/Expenses'
 import { OtherIncome } from './pages/OtherIncome'
 import { FinancialReports } from './pages/FinancialReports'
+import { SalesReport } from './pages/reports/SalesReport'
+import { PurchaseReport } from './pages/reports/PurchaseReport'
+import { StockReport } from './pages/reports/StockReport'
+import { CashReport } from './pages/reports/CashReport'
+import { StatementsReport } from './pages/reports/StatementsReport'
 import { allNavItems } from './modules/navigation'
 
 function RequireAuth() {
@@ -278,6 +283,47 @@ export default function App() {
             element={
               <RequireModule module="accounts">
                 <FinancialReports />
+              </RequireModule>
+            }
+          />
+
+          <Route
+            path="reports"
+            element={
+              <RequireModule module="reports">
+                <SalesReport />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="reports/purchases"
+            element={
+              <RequireModule module="reports">
+                <PurchaseReport />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="reports/stock"
+            element={
+              <RequireModule module="reports">
+                <StockReport />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="reports/cash"
+            element={
+              <RequireModule module="reports">
+                <CashReport />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="reports/statements"
+            element={
+              <RequireModule module="reports">
+                <StatementsReport />
               </RequireModule>
             }
           />

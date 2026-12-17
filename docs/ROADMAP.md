@@ -76,26 +76,27 @@ line-level discount UI, cashier branch locking, petty cash in/out.
 - Automatic posting from sales, purchases, payments, returns, damages and stock counts
 - Trial balance, income statement, balance sheet, general ledger and party ageing
 
-**Exit criteria:** every operational voucher produces a balanced double entry. ✅ — trial balance totals
-agrees to the penny (`505,890.85` both sides), and receivables/payables/inventory equal their operational
-views.
+**Exit criteria:** every operational voucher produces a balanced double entry. ✅ — trial balance agrees
+to the penny, and receivables/payables/inventory equal their operational views.
 
 ---
 
-## Phase 6 — Reports & statements ⏭ Next
+## Phase 6 — Reports & statements ✅ Live
 
-- Daily sales and purchase summaries
-- Product-wise and supplier-wise stock reports
-- Cash report, due report, customer and supplier statements
-- Low-stock and product-movement alerts
-- Sales, purchase, return and damage reports
-- Profit & loss, balance sheet, tax-ready exports (CSV/PDF)
+- Daily sales and purchase summaries with period pickers
+- Stock valuation, low-stock alerts, movement by type and slow movers
+- Cash report with shift reconciliation, expenses paid and other income
+- Customer and supplier statements with running balances
+- Sales, purchase, return and damage analysis, payment mix and cashier performance
+- Profit & loss and balance sheet live under Financial Reports; CSV exports on every report
+  (PDF via the browser print stylesheet)
 
-**Exit criteria:** an accountant can produce month-end statements from the app alone.
+**Exit criteria:** an accountant can produce month-end statements from the app alone. ✅ — all five
+reports share one period picker, print, export CSV, and tie to the ledger to the paisa.
 
 ---
 
-## Phase 7 — Public website & messaging
+## Phase 7 — Public website & messaging ⏭ Next
 
 - Public site: noticeboard, events, gallery, employee profiles, contact form
 - SMS and email notifications for dues, receipts and low stock

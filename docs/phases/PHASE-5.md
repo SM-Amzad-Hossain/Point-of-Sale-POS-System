@@ -4,6 +4,7 @@
 `phase5_finance_guards_and_entry_rpc`, `phase5_transfer_and_reversal_rpc`, `phase5_fix_sale_return_posting`,
 `phase5_ledger_catchup_v3`, `phase5_tighten_finance_grants`, `phase5_void_guard_already_reversed`,
 `phase5_seed_demo_finance`, `phase5_seed_demo_capital`, `phase5_rescale_demo_finance`.
+Phase 6 added `purchase_discount` (4950) and corrected the purchase posting — see `PHASE-6.md`.
 
 Every operational document the shop already produces — invoice, purchase, supplier payment, customer
 receipt, sale return, purchase return, damage, stock count, expense, other income, funds transfer — now
@@ -32,8 +33,8 @@ Seeded **22 accounts** with stable `system_key`s so posting never depends on nam
 cash `1000`, bank `1010`, receivable `1100`, inventory `1200`, VAT input `1300`,
 furniture & equipment `1500`, payable `2000`, VAT output `2100`, accrued `2200`, capital `3000`,
 retained earnings `3100`, sales `4000`, sales returns `4100`, discount `4200`, other income `4900`,
-COGS `5000`, rent `5100`, salaries `5200`, utilities `5300`, transport `5400`, office supplies `5500`,
-general expense `5900`. Two bank accounts are seeded: **Counter cash** (cash, main branch) and
+COGS `5000`, purchase discounts `4950`, rent `5100`, salaries `5200`, utilities `5300`, transport `5400`,
+office supplies `5500`, general expense `5900`. Two bank accounts are seeded: **Counter cash** (cash, main branch) and
 **Main bank**.
 
 ### Posting rules
@@ -42,7 +43,7 @@ general expense `5900`. Two bank accounts are seeded: **Counter cash** (cash, ma
 |---|---|---|
 | Sale | Cash/bank (tendered) · receivable (due) · COGS | Sales (net of discount) · VAT output · inventory |
 | Sale return | Sales returns (net) · VAT output (reversed) · inventory (restocked) | Receivable (offset first) · cash/bank (refund) · COGS |
-| Purchase (received) | Inventory · VAT input | Payable |
+| Purchase (received) | Inventory (gross) · VAT input | Payable · purchase discounts (header discount) |
 | Supplier payment | Payable | Cash / bank |
 | Customer receipt | Cash / bank | Receivable |
 | Purchase return | Payable | Inventory |

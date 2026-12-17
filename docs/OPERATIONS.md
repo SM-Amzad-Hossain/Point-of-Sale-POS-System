@@ -85,6 +85,25 @@ Role boundaries can be checked the same way as other modules (see above): a cash
 
 ---
 
+## Report definitions
+
+Reports never store totals of their own — each one is derived, so a correction in the source document
+flows through immediately.
+
+| Report | Reads | Notes |
+|---|---|---|
+| Sales | `report_daily_sales`, `sale_payments`, `sale_items`, `sales_returns` | Completed invoices only; voided invoices are excluded everywhere |
+| Purchases | `report_daily_purchases`, `purchase_order_items`, `purchase_returns`, `supplier_payments` | Received vouchers only |
+| Stock | `report_stock_valuation`, `stock_movements`, `report_product_performance` | Valuation = quantity × branch weighted average cost |
+| Cash | `bank_ledger`, `cash_shifts`, `expenses`, `incomes` | In = debits to a cash/bank head, out = credits |
+| Statements | `report_customer_ledger`, `report_supplier_ledger` | Closing must equal `customer_balances` / `supplier_balances` |
+
+Purchase discounts post to **4950 · Purchase discounts**, so inventory is capitalised at gross cost and
+the discount shows up as income. If inventory ever drifts from `stock_on_hand`, run the finance ledger
+check above — the difference is always a posting rule, never rounding.
+
+---
+
 ## Demo accounts
 
 | Role | Email | Password |

@@ -28,6 +28,7 @@ import {
   Receipt,
   RotateCcw,
   ShieldCheck,
+  ScrollText,
   ShoppingCart,
   Sparkles,
   Store,
@@ -328,13 +329,13 @@ export function Dashboard() {
   })
   const nextPhase = phases.find((phase) => !livePhases.includes(phase))
 
-  const phaseFiveLinks = [
-    { label: 'Chart of accounts', to: '/accounts', icon: LayoutGrid, meta: 'Heads, types and live balances' },
-    { label: 'Journal vouchers', to: '/accounts/journal', icon: FileSpreadsheet, meta: `${ledgerSnapshot.entries} posted vouchers` },
-    { label: 'Expenses', to: '/accounts/expenses', icon: TrendingDown, meta: 'Rent, salaries, utilities' },
-    { label: 'Other income', to: '/accounts/income', icon: TrendingUp, meta: 'Non-sales receipts' },
-    { label: 'Bank & cash', to: '/accounts/banks', icon: Banknote, meta: 'Balances, transfers, ledger' },
-    { label: 'Financial reports', to: '/accounts/reports', icon: FileBarChart, meta: 'Trial balance to balance sheet' },
+  const phaseSixLinks = [
+    { label: 'Sales report', to: '/reports', icon: FileBarChart, meta: `${salesSnapshot.totalCount} invoices analysed` },
+    { label: 'Purchase report', to: '/reports/purchases', icon: Truck, meta: 'Suppliers, input VAT, returns' },
+    { label: 'Stock report', to: '/reports/stock', icon: Boxes, meta: `${inventory.lowStock} low · valuation` },
+    { label: 'Cash & shifts', to: '/reports/cash', icon: Banknote, meta: 'Drawers, shifts, expenses' },
+    { label: 'Party statements', to: '/reports/statements', icon: ScrollText, meta: 'Customer and supplier ledgers' },
+    { label: 'Financial reports', to: '/accounts/reports', icon: FileSpreadsheet, meta: `${ledgerSnapshot.entries} posted vouchers` },
   ]
 
   return (
@@ -517,13 +518,13 @@ export function Dashboard() {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>New in Phase 5</CardTitle>
-                <CardDescription>The ledger is live end to end.</CardDescription>
+                <CardTitle>New in Phase 6</CardTitle>
+                <CardDescription>Reporting is live end to end.</CardDescription>
               </div>
               <Badge tone="brand">Live</Badge>
             </CardHeader>
             <CardContent className="space-y-1 pt-2">
-              {phaseFiveLinks.map((link) => (
+              {phaseSixLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
