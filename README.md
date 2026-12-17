@@ -24,6 +24,9 @@ npm run dev        # http://localhost:5173
 
 `.env` ships with the public Supabase URL and **publishable** (anon) key — safe to commit, protected by RLS.
 
+Deploying? See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — Vercel settings, the SPA rewrite that prevents
+the host-level `404 NOT_FOUND` on refresh, environment variables and Supabase Auth URLs.
+
 ### Demo accounts (seeded in the POS Supabase project)
 
 | Role | Email | Password |
