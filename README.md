@@ -4,9 +4,10 @@ A multi-branch retail operating suite: barcode point of sale, purchasing, invent
 supplier ledgers, double-entry accounts, financial reporting and a public-facing website.
 
 Built in **seven deliberate phases** so each module is exercised end to end before the next one lands.
-**Phases 1–6 are live**: foundation & access control, catalogue and partners, purchasing with
+**All seven phases are live**: foundation & access control, catalogue and partners, purchasing with
 branch-level inventory, selling through the POS terminal with dues, returns and cash shifts, a
-double-entry finance ledger, and the reporting suite on top of all of it.
+double-entry finance ledger, the reporting suite on top of all of it, and the public website, messaging
+and backup tools that wrap around the shop.
 
 | | |
 |---|---|
@@ -42,7 +43,7 @@ the host-level `404 NOT_FOUND` on refresh, environment variables and Supabase Au
 
 ---
 
-## What is live today (Phases 1–6)
+## What is live today (Phases 1–7)
 
 - **Authentication** — email/password sign-in, persisted sessions, self-service password change.
 - **Role-based access** — five roles (admin, manager, accountant, cashier, storekeeper) enforced in the
@@ -117,8 +118,22 @@ the host-level `404 NOT_FOUND` on refresh, environment variables and Supabase Au
 - **Party statements** — running customer and supplier statements that tie exactly to the ledgers.
 - Every report prints through the A4 stylesheet and exports CSV (UTF-8 with BOM, Excel-safe).
 
-Everything that belongs to a later phase is visible in the navigation with its phase badge and opens a
-"coming next" page that explains exactly what that phase delivers.
+### Public website, messaging & backups (Phase 7)
+
+- **Public site** (`/site`) — a real shop website: noticeboard with categories and search, events with
+  dates and venues, photo galleries, team profiles and a working contact form. No sign-in, mobile first.
+- **Content studio** (`/website`) — publish and pin notices, schedule expiry, create events, upload gallery
+  photos, and write public team cards. Admin and manager only.
+- **Contact inbox** (`/website/messages`) — every form submission with new/read/replied/archived states,
+  search, and reply by email or phone.
+- **Notifications** (`/website/notifications`) — editable message templates and an outbox that prepares due
+  reminders from live customer balances and low stock summaries from the stock ledger.
+- **Backup & exports** (`/backup`) — one-click JSON snapshots per dataset or everything, CSV export per
+  table, recurring export schedules with due reminders, and a safe website-content restore.
+- **Public data boundary** — visitors read dedicated `public_*` views; base tables stay behind RLS.
+
+All seven phases are shipped; every navigation entry now opens a working module. The phase badge on each
+nav item records which phase delivered it.
 
 ---
 
@@ -132,12 +147,13 @@ Everything that belongs to a later phase is visible in the navigation with its p
 | 4 | Sales & POS terminal (terminal, invoices, returns, dues, shifts) | ✅ Live |
 | 5 | Accounts & finance (COA, journals, expenses, banks, statements) | ✅ Live |
 | 6 | Reports & statements (sales, purchase, stock, cash, statements) | ✅ Live |
-| 7 | Public website & messaging | Next |
+| 7 | Public website, messaging & backups (site, CMS, inbox, outbox, snapshots) | ✅ Live |
 
 Full detail: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Phase notes:
 [`docs/phases/PHASE-1.md`](docs/phases/PHASE-1.md) · [`docs/phases/PHASE-2.md`](docs/phases/PHASE-2.md) ·
 [`docs/phases/PHASE-3.md`](docs/phases/PHASE-3.md) · [`docs/phases/PHASE-4.md`](docs/phases/PHASE-4.md) ·
-[`docs/phases/PHASE-5.md`](docs/phases/PHASE-5.md) · [`docs/phases/PHASE-6.md`](docs/phases/PHASE-6.md)
+[`docs/phases/PHASE-5.md`](docs/phases/PHASE-5.md) · [`docs/phases/PHASE-6.md`](docs/phases/PHASE-6.md) ·
+[`docs/phases/PHASE-7.md`](docs/phases/PHASE-7.md)
 
 Troubleshooting (sign-in, database grants, verifying RLS): [`docs/OPERATIONS.md`](docs/OPERATIONS.md)
 
@@ -216,11 +232,14 @@ Helper functions: `current_role()`, `is_admin()`, `is_staff()`, `staff_exists()`
 
 ---
 
-## Known limitations (Phase 1)
+## Known limitations (as delivered)
 
 - Staff self-register through the invite link and start as **Cashier**; an admin then assigns the role.
-  Email-based invitations arrive with the messaging work in Phase 7.
+  Email invitations are still manual.
 - Single business per workspace (branches, not tenants). Multi-tenancy can be layered on later.
 - Products are single-SKU (no size/colour variants yet) and CSV import/export is deferred.
 - Opening stock is not loaded here — Phase 3 introduces the branch stock ledger.
-- Website content and SMS/email notifications arrive in Phase 7.
+- Notifications are prepared in the outbox and marked sent by hand: no SMS/email gateway is connected yet.
+- Backup schedules remind and download in one click; a cron-driven automatic export needs a server process.
+- Restoring a snapshot from the browser covers website content only; operational and financial data needs a
+  database administrator.

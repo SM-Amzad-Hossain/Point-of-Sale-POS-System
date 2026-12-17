@@ -104,6 +104,62 @@ check above — the difference is always a posting rule, never rounding.
 
 ---
 
+## Website, messaging & backups
+
+### What is public
+
+The public site reads **views**, never tables: `public_site_profile`, `public_notices`, `public_events`,
+`public_gallery_albums`, `public_gallery_photos`, `public_team`, `public_products`. Only published rows are
+exposed (notices also honour `expires_at`). `anon` has no privileges on the base tables.
+
+```sql
+-- as an anonymous visitor: views work, tables do not
+begin;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+set local role anon;
+select count(*) from public.public_notices;   -- succeeds
+select count(*) from public.notices;          -- permission denied
+rollback;
+```
+
+Rules of thumb:
+
+- Promoting a notice, event, album, photo or team card = the publish switch in **Website content**.
+- Slugs come from the title and are de-duplicated automatically (`winter-pantry-offer`, `…-2`). Editing a
+  title rewrites the slug, so older links stop working — check the URL after renaming.
+- Contact form submissions are the only anonymous write. `submit_contact_message` validates, rate-limits
+  (three per email/phone per ten minutes) and stores into `contact_messages`, which only admin/manager can
+  read.
+
+### The outbox
+
+`notification_templates` holds the wording; `notification_queue` holds prepared messages with
+`queued / sent / failed`. Preparing reminders is idempotent for 24 hours per customer, so a double click is
+safe.
+
+```sql
+-- outbox health
+select status, count(*) from public.notification_queue group by status;
+select key, channel, is_active from public.notification_templates order by key;
+```
+
+No SMS or email gateway is connected. The page is explicit about it: copy the message, send it from your
+phone or mail app, then press the tick to mark it sent. When a provider is added later, only the sending
+step changes — the queue, templates and statuses stay.
+
+### Backups
+
+- **Full snapshot** on `/backup` writes every table to one JSON file in dependency order.
+- **Schedules** (`export_schedules`) track when a copy is next due; pressing Run downloads it and stamps
+  `last_run_at` and `last_rows`. They are reminders, not a server cron.
+- **CSV export** writes one table at a time (UTF-8 with BOM, so Excel reads taka correctly).
+- **Restore** from a snapshot covers website content only (albums, photos, notices, events, team cards).
+  It upserts by id and never deletes. Operational and financial data needs a DBA-run import.
+
+Keep the full snapshot off-site: it contains customer contacts and the complete ledger.
+
+---
+
 ## Demo accounts
 
 | Role | Email | Password |
