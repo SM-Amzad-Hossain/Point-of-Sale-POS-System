@@ -14,6 +14,7 @@ export type ModuleKey =
   | 'website'
   | 'settings'
   | 'team'
+  | 'website'
   | 'activity'
   | 'profile'
 
@@ -49,6 +50,7 @@ export type WriteArea =
   | 'finance_admin'
   | 'settings'
   | 'team'
+  | 'website'
 
 const writeMatrix: Record<WriteArea, UserRole[]> = {
   catalog: ['admin', 'manager', 'storekeeper'],
@@ -61,6 +63,7 @@ const writeMatrix: Record<WriteArea, UserRole[]> = {
   finance_admin: ['admin', 'manager'],
   settings: ['admin'],
   team: ['admin'],
+  website: ['admin', 'manager'],
 }
 
 /** Write rights are narrower than view rights — mirrors the RLS policies exactly. */

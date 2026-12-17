@@ -37,6 +37,10 @@ import {
   Wallet,
   Users,
   UsersRound,
+  Globe2,
+  Inbox,
+  BellRing,
+  ExternalLink,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/ui/Avatar'
@@ -329,11 +333,11 @@ export function Dashboard() {
   })
   const nextPhase = phases.find((phase) => !livePhases.includes(phase))
 
-  const phaseSixLinks = [
-    { label: 'Sales report', to: '/reports', icon: FileBarChart, meta: `${salesSnapshot.totalCount} invoices analysed` },
-    { label: 'Purchase report', to: '/reports/purchases', icon: Truck, meta: 'Suppliers, input VAT, returns' },
-    { label: 'Stock report', to: '/reports/stock', icon: Boxes, meta: `${inventory.lowStock} low · valuation` },
-    { label: 'Cash & shifts', to: '/reports/cash', icon: Banknote, meta: 'Drawers, shifts, expenses' },
+  const phaseSevenLinks = [
+    { label: 'Website content', to: '/website', icon: Globe2, meta: 'Notices, events, gallery, team' },
+    { label: 'Contact inbox', to: '/website/messages', icon: Inbox, meta: 'Messages from the public form' },
+    { label: 'Notifications', to: '/website/notifications', icon: BellRing, meta: 'Due reminders and stock alerts' },
+    { label: 'Public website', to: '/site', icon: ExternalLink, meta: 'The shop site customers see' },
     { label: 'Party statements', to: '/reports/statements', icon: ScrollText, meta: 'Customer and supplier ledgers' },
     { label: 'Financial reports', to: '/accounts/reports', icon: FileSpreadsheet, meta: `${ledgerSnapshot.entries} posted vouchers` },
   ]
@@ -355,8 +359,8 @@ export function Dashboard() {
               {greeting()}, {profile?.full_name?.split(' ')[0] ?? 'there'}.
             </h1>
             <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-slate-400">
-              {settings?.business_name ?? 'Your business'} now sells, collects and reconciles in one place — barcode
-              counter, dues, returns and cash shifts. Accounts and reporting land next.
+              {settings?.business_name ?? 'Your business'} now sells, collects, reconciles, reports and publishes in
+              one place — counter, dues, ledger, reports, website and outbox.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11.5px] font-medium text-slate-300 ring-1 ring-inset ring-white/10">
@@ -518,13 +522,13 @@ export function Dashboard() {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>New in Phase 6</CardTitle>
-                <CardDescription>Reporting is live end to end.</CardDescription>
+                <CardTitle>New in Phase 7</CardTitle>
+                <CardDescription>The shop now has a public face and an outbox.</CardDescription>
               </div>
               <Badge tone="brand">Live</Badge>
             </CardHeader>
             <CardContent className="space-y-1 pt-2">
-              {phaseSixLinks.map((link) => (
+              {phaseSevenLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}

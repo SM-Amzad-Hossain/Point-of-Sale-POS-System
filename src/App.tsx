@@ -43,6 +43,17 @@ import { PurchaseReport } from './pages/reports/PurchaseReport'
 import { StockReport } from './pages/reports/StockReport'
 import { CashReport } from './pages/reports/CashReport'
 import { StatementsReport } from './pages/reports/StatementsReport'
+import { SiteLayout } from './pages/site/SiteLayout'
+import { SiteHome } from './pages/site/SiteHome'
+import { SiteNotices, SiteNoticeDetail } from './pages/site/SiteNotices'
+import { SiteEvents, SiteEventDetail } from './pages/site/SiteEvents'
+import { SiteGallery, SiteAlbum } from './pages/site/SiteGallery'
+import { SiteTeam } from './pages/site/SiteTeam'
+import { SiteContact } from './pages/site/SiteContact'
+import { WebsiteContent } from './pages/website/WebsiteContent'
+import { WebsiteInbox } from './pages/website/WebsiteInbox'
+import { WebsiteNotifications } from './pages/website/WebsiteNotifications'
+import { BackupExports } from './pages/website/BackupExports'
 import { allNavItems } from './modules/navigation'
 
 function RequireAuth() {
@@ -66,6 +77,19 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+
+      <Route path="/site" element={<SiteLayout />}>
+        <Route index element={<SiteHome />} />
+        <Route path="notices" element={<SiteNotices />} />
+        <Route path="notices/:slug" element={<SiteNoticeDetail />} />
+        <Route path="events" element={<SiteEvents />} />
+        <Route path="events/:slug" element={<SiteEventDetail />} />
+        <Route path="gallery" element={<SiteGallery />} />
+        <Route path="gallery/:slug" element={<SiteAlbum />} />
+        <Route path="team" element={<SiteTeam />} />
+        <Route path="contact" element={<SiteContact />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
 
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
@@ -324,6 +348,39 @@ export default function App() {
             element={
               <RequireModule module="reports">
                 <StatementsReport />
+              </RequireModule>
+            }
+          />
+
+          <Route
+            path="backup"
+            element={
+              <RequireModule module="settings">
+                <BackupExports />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="website"
+            element={
+              <RequireModule module="website">
+                <WebsiteContent />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="website/messages"
+            element={
+              <RequireModule module="website">
+                <WebsiteInbox />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="website/notifications"
+            element={
+              <RequireModule module="website">
+                <WebsiteNotifications />
               </RequireModule>
             }
           />

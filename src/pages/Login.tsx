@@ -62,6 +62,12 @@ export function Login() {
               <span className="font-medium text-slate-700">Team &amp; Staff</span>.
             </>
           )}
+          <span className="mt-2 block">
+            Just browsing?{' '}
+            <Link to="/site" className="font-semibold text-brand-700 hover:text-brand-800">
+              Visit the shop website
+            </Link>
+          </span>
         </>
       }
     >

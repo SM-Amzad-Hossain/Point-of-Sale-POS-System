@@ -96,14 +96,19 @@ reports share one period picker, print, export CSV, and tie to the ledger to the
 
 ---
 
-## Phase 7 — Public website & messaging ⏭ Next
+## Phase 7 — Public website, messaging & backups ✅ Live
 
-- Public site: noticeboard, events, gallery, employee profiles, contact form
-- SMS and email notifications for dues, receipts and low stock
-- Backup, restore and scheduled exports
-- Custom report builder and saved report views
+- Public site at `/site`: noticeboard, events, gallery, team profiles and a contact form
+- Content studio at `/website`: publish, pin, schedule expiry, manage albums and team cards
+- Contact inbox with read/replied/archived states and reply-by-email
+- Notification templates plus an outbox for due reminders, receipts and low stock alerts
+- Backup & exports at `/backup`: per-dataset JSON snapshots, CSV export, schedules and website restore
+- Anonymous visitors read public views only; no base table is exposed
 
-**Exit criteria:** the business can publish content and notify customers without a developer.
+**Exit criteria:** the business can publish content and notify customers without a developer. ✅ — the
+noticeboard, events, gallery, team page and contact form are live, the inbox tracks replies, and the outbox
+renders real balances. **Deferred:** an SMS/email gateway (messages are prepared and marked sent by hand),
+cron-driven schedules, WordPress mirroring, and restoration of operational data.
 
 ---
 
