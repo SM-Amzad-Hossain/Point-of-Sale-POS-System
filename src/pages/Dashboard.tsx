@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   ArrowRight,
   ArrowUpRight,
+  Barcode,
   Building2,
   Check,
   CheckCircle2,
@@ -10,22 +11,26 @@ import {
   Gauge,
   Lock,
   MapPin,
+  Package,
   Receipt,
   ShieldCheck,
   Sparkles,
+  Store,
+  Tags,
   Users,
+  UsersRound,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/ui/Avatar'
 import { Badge } from '../components/ui/Badge'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/Card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { useAuth } from '../context/AuthProvider'
 import { useSettings } from '../context/SettingsProvider'
 import { supabase } from '../lib/supabase'
-import type { AuditLog, Profile } from '../lib/types'
+import type { AuditLog, Customer, Profile } from '../lib/types'
 import { cn, formatDate, greeting, percent, roleMeta, timeAgo } from '../lib/utils'
-import { phases } from '../modules/navigation'
+import { allNavItems, phases } from '../modules/navigation'
 
 const activityLabels: Record<string, string> = {
   'settings.updated': 'updated business settings',
@@ -34,6 +39,19 @@ const activityLabels: Record<string, string> = {
   'branch.updated': 'updated a branch',
   'branch.deleted': 'removed a branch',
   'profile.updated': 'updated their profile',
+  'product.created': 'added a product',
+  'product.updated': 'updated a product',
+  'product.barcodes_generated': 'generated barcodes',
+  'category.created': 'added a category',
+  'category.updated': 'updated a category',
+  'brand.created': 'added a brand',
+  'brand.updated': 'updated a brand',
+  'unit.created': 'added a unit',
+  'unit.updated': 'updated a unit',
+  'customer.created': 'added a customer',
+  'customer.updated': 'updated a customer',
+  'supplier.created': 'added a supplier',
+  'supplier.updated': 'updated a supplier',
 }
 
 function humanise(log: AuditLog) {
@@ -47,12 +65,43 @@ export function Dashboard() {
   const { data: team = [] } = useQuery({
     queryKey: ['profiles'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: true })
+      const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: true })
       if (error) throw new Error(error.message)
       return (data ?? []) as Profile[]
+    },
+  })
+
+  const { data: catalog = { products: 0, activeProducts: 0, categories: 0, brands: 0, categoriesDefined: 0 } } = useQuery({
+    queryKey: ['dashboard-catalog'],
+    queryFn: async () => {
+      const [products, categories, brands] = await Promise.all([
+        supabase.from('products').select('id, is_active, category_id'),
+        supabase.from('product_categories').select('id'),
+        supabase.from('brands').select('id'),
+      ])
+      const rows = (products.data ?? []) as {
+        id: string
+        is_active: boolean
+        category_id: string | null
+      }[]
+      return {
+        products: rows.length,
+        activeProducts: rows.filter((row) => row.is_active).length,
+        categories: new Set(rows.map((row) => row.category_id).filter(Boolean)).size,
+        brands: brands.data?.length ?? 0,
+        categoriesDefined: categories.data?.length ?? 0,
+      }
+    },
+  })
+
+  const { data: customers = [] } = useQuery({
+    queryKey: ['dashboard-customers'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('customers')
+        .select('id, is_active, customer_type, opening_balance')
+      if (error) return [] as Pick<Customer, 'id' | 'is_active' | 'customer_type' | 'opening_balance'>[]
+      return (data ?? []) as Pick<Customer, 'id' | 'is_active' | 'customer_type' | 'opening_balance'>[]
     },
   })
 
@@ -71,6 +120,8 @@ export function Dashboard() {
 
   const activeTeam = team.filter((member) => member.is_active)
   const roleInfo = roleMeta(role)
+  const receivable = customers.reduce((total, customer) => total + Number(customer.opening_balance), 0)
+  const wholesale = customers.filter((customer) => customer.customer_type === 'wholesale').length
 
   const checklist = [
     {
@@ -96,11 +147,17 @@ export function Dashboard() {
     },
     {
       title: 'Build the product catalogue',
-      description: 'Products, categories, units and barcodes.',
-      done: false,
+      description: 'Products, categories, units and barcodes ready for the counter.',
+      done: catalog.products > 0,
       to: '/products',
       phase: 2,
-      locked: true,
+    },
+    {
+      title: 'Register your customers',
+      description: 'Account customers, credit limits and opening dues.',
+      done: customers.length > 0,
+      to: '/customers',
+      phase: 2,
     },
     {
       title: 'Load opening stock',
@@ -125,18 +182,25 @@ export function Dashboard() {
 
   const stats = [
     {
-      label: 'Team members',
-      value: String(team.length),
-      hint: `${activeTeam.length} active · ${team.length - activeTeam.length} suspended`,
-      icon: Users,
+      label: 'Products',
+      value: String(catalog.products),
+      hint: `${catalog.activeProducts} active · ${catalog.categoriesDefined} categories`,
+      icon: Package,
       accent: 'from-brand-500/10 to-brand-500/0 text-brand-600',
     },
     {
-      label: 'Branches',
-      value: String(branches.length),
-      hint: `${branches.filter((branch) => branch.kind === 'warehouse').length} warehouse · ${branches.filter((branch) => branch.kind !== 'warehouse').length} selling point`,
-      icon: Building2,
+      label: 'Customers',
+      value: String(customers.length),
+      hint: `${wholesale} wholesale · ${currency(receivable, { compact: true })} receivable`,
+      icon: UsersRound,
       accent: 'from-indigo-500/10 to-indigo-500/0 text-indigo-600',
+    },
+    {
+      label: 'Setup progress',
+      value: `${progress}%`,
+      hint: `${completed} of ${checklist.length} checklist items complete`,
+      icon: Gauge,
+      accent: 'from-sky-500/10 to-sky-500/0 text-sky-600',
     },
     {
       label: 'Your access',
@@ -146,13 +210,20 @@ export function Dashboard() {
       accent: 'from-amber-500/10 to-amber-500/0 text-amber-600',
       small: true,
     },
-    {
-      label: 'Setup progress',
-      value: `${progress}%`,
-      hint: `${completed} of ${checklist.length} checklist items complete`,
-      icon: Gauge,
-      accent: 'from-sky-500/10 to-sky-500/0 text-sky-600',
-    },
+  ]
+
+  const livePhases = phases.filter((phase) => {
+    const items = allNavItems.filter((item) => item.phase === phase.number)
+    return items.length > 0 && items.every((item) => item.status === 'live')
+  })
+  const nextPhase = phases.find((phase) => !livePhases.includes(phase))
+
+  const phaseTwoLinks = [
+    { label: 'Products', to: '/products', icon: Package, meta: `${catalog.products} items` },
+    { label: 'Categories & units', to: '/categories', icon: Tags, meta: `${catalog.categoriesDefined} categories` },
+    { label: 'Barcode studio', to: '/barcode', icon: Barcode, meta: 'Print labels' },
+    { label: 'Customers', to: '/customers', icon: UsersRound, meta: `${customers.length} profiles` },
+    { label: 'Suppliers', to: '/suppliers', icon: Store, meta: 'Vendor directory' },
   ]
 
   return (
@@ -172,8 +243,8 @@ export function Dashboard() {
               {greeting()}, {profile?.full_name?.split(' ')[0] ?? 'there'}.
             </h1>
             <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-slate-400">
-              {settings?.business_name ?? 'Your business'} is running on Phase 1 — identity, branches, staff access
-              and the audit trail are live. The catalogue is next.
+              {settings?.business_name ?? 'Your business'} now has a searchable catalogue, barcodes and partner
+              records. Purchasing and branch stock arrive next in Phase 3.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11.5px] font-medium text-slate-300 ring-1 ring-inset ring-white/10">
@@ -186,7 +257,7 @@ export function Dashboard() {
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-400/15 px-2.5 py-1 text-[11.5px] font-semibold text-brand-200 ring-1 ring-inset ring-brand-400/30">
                 <Sparkles className="h-3.5 w-3.5" />
-                Phase 1 of 7
+                Phase {livePhases.length} of {phases.length}
               </span>
             </div>
           </div>
@@ -200,10 +271,11 @@ export function Dashboard() {
               <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
             </Link>
             <Link
-              to="/roadmap"
+              to="/products"
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/15 transition hover:bg-white/15"
             >
-              Delivery roadmap
+              <Package className="h-4 w-4" />
+              Catalogue
             </Link>
           </div>
         </div>
@@ -299,8 +371,8 @@ export function Dashboard() {
             <CardContent className="pt-3">
               <ol className="relative space-y-1 before:absolute before:inset-y-2 before:left-[13px] before:w-px before:bg-slate-100">
                 {phases.map((phase) => {
-                  const isLive = phase.number === 1
-                  const isNext = phase.number === 2
+                  const isLive = livePhases.includes(phase)
+                  const isNext = phase === nextPhase
                   return (
                     <li key={phase.number} className="relative flex gap-3 rounded-xl px-2 py-2.5 transition hover:bg-slate-50">
                       <span
@@ -334,6 +406,34 @@ export function Dashboard() {
           <Card>
             <CardHeader>
               <div>
+                <CardTitle>New in Phase 2</CardTitle>
+                <CardDescription>Catalogue and partners are live.</CardDescription>
+              </div>
+              <Badge tone="brand">Live</Badge>
+            </CardHeader>
+            <CardContent className="space-y-1 pt-2">
+              {phaseTwoLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-slate-50"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                    <link.icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[12.5px] font-semibold text-slate-800">{link.label}</span>
+                    <span className="block text-[11px] text-slate-400">{link.meta}</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-slate-300" />
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div>
                 <CardTitle>Business snapshot</CardTitle>
                 <CardDescription>What prints on every document.</CardDescription>
               </div>
@@ -363,7 +463,7 @@ export function Dashboard() {
                   { label: 'Currency', value: `${settings?.currency_symbol} ${settings?.currency_code}` },
                   { label: 'Tax', value: settings?.vat_enabled ? `VAT ${settings.vat_percent}%` : 'Not enabled' },
                   { label: 'Invoice prefix', value: `${settings?.invoice_prefix}-0001` },
-                  { label: 'Purchase prefix', value: `${settings?.purchase_prefix}-0001` },
+                  { label: 'Products / brands', value: `${catalog.products} / ${catalog.brands}` },
                 ].map((row) => (
                   <div key={row.label} className="rounded-xl border border-slate-100 px-3 py-2">
                     <dt className="text-[10.5px] font-semibold uppercase tracking-wide text-slate-400">{row.label}</dt>
@@ -421,7 +521,7 @@ export function Dashboard() {
                 <EmptyState
                   icon={Clock3}
                   title="No activity yet"
-                  description="Changes to settings, branches and staff will be recorded here."
+                  description="Changes to settings, catalogue and staff will be recorded here."
                   className="py-8"
                 />
               ) : (
@@ -448,7 +548,7 @@ export function Dashboard() {
       </div>
 
       <p className="text-center text-[11.5px] text-slate-400">
-        Prices display as {currency(1250.5)} · amounts stored in {settings?.currency_code ?? 'BDT'} · timezone{' '}
+        Sample price {currency(1250.5)} · amounts stored in {settings?.currency_code ?? 'BDT'} · timezone{' '}
         {settings?.timezone ?? 'Asia/Dhaka'}
       </p>
     </div>

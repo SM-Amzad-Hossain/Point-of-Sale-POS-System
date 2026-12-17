@@ -7,7 +7,8 @@ export type ModuleKey =
   | 'purchases'
   | 'inventory'
   | 'catalog'
-  | 'partners'
+  | 'customers'
+  | 'suppliers'
   | 'accounts'
   | 'reports'
   | 'website'
@@ -18,21 +19,39 @@ export type ModuleKey =
 
 const matrix: Record<UserRole, ModuleKey[]> = {
   admin: [
-    'dashboard', 'pos', 'sales', 'purchases', 'inventory', 'catalog', 'partners',
-    'accounts', 'reports', 'website', 'settings', 'team', 'activity', 'profile',
+    'dashboard', 'pos', 'sales', 'purchases', 'inventory', 'catalog', 'customers',
+    'suppliers', 'accounts', 'reports', 'website', 'settings', 'team', 'activity', 'profile',
   ],
   manager: [
-    'dashboard', 'pos', 'sales', 'purchases', 'inventory', 'catalog', 'partners',
-    'reports', 'website', 'team', 'activity', 'profile',
+    'dashboard', 'pos', 'sales', 'purchases', 'inventory', 'catalog', 'customers',
+    'suppliers', 'reports', 'website', 'team', 'activity', 'profile',
   ],
-  accountant: ['dashboard', 'sales', 'purchases', 'accounts', 'reports', 'profile'],
-  cashier: ['dashboard', 'pos', 'sales', 'partners', 'profile'],
-  storekeeper: ['dashboard', 'purchases', 'inventory', 'catalog', 'reports', 'profile'],
+  accountant: [
+    'dashboard', 'sales', 'purchases', 'customers', 'suppliers', 'accounts', 'reports', 'profile',
+  ],
+  cashier: ['dashboard', 'pos', 'sales', 'customers', 'profile'],
+  storekeeper: ['dashboard', 'purchases', 'inventory', 'catalog', 'suppliers', 'reports', 'profile'],
 }
 
 export function can(role: UserRole | null | undefined, module: ModuleKey) {
   if (!role) return false
   return matrix[role].includes(module)
+}
+
+export type WriteArea = 'catalog' | 'customers' | 'suppliers' | 'settings' | 'team'
+
+const writeMatrix: Record<WriteArea, UserRole[]> = {
+  catalog: ['admin', 'manager', 'storekeeper'],
+  customers: ['admin', 'manager', 'cashier'],
+  suppliers: ['admin', 'manager', 'storekeeper'],
+  settings: ['admin'],
+  team: ['admin'],
+}
+
+/** Write rights are narrower than view rights — mirrors the RLS policies exactly. */
+export function canWrite(role: UserRole | null | undefined, area: WriteArea) {
+  if (!role) return false
+  return writeMatrix[area].includes(role)
 }
 
 export function modulesForRole(role: UserRole | null | undefined) {

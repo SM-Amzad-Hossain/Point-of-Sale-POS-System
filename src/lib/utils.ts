@@ -115,6 +115,20 @@ export function branchKindLabel(kind: BranchKind) {
   return branchKindLabels[kind] ?? kind
 }
 
+export function toNumber(value: string | number | null | undefined) {
+  const parsed = typeof value === 'number' ? value : Number.parseFloat(String(value ?? ''))
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+export function marginPercent(cost: number, price: number) {
+  if (!price) return 0
+  return ((price - cost) / price) * 100
+}
+
+export function truncate(value: string, length = 32) {
+  return value.length > length ? `${value.slice(0, length - 1)}…` : value
+}
+
 export function uid(prefix = 'id') {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}`
 }
