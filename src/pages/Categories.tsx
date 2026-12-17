@@ -71,7 +71,7 @@ export function Categories() {
   })
 
   const { data: products = [] } = useQuery({
-    queryKey: ['products'],
+    queryKey: ['products-lookup'],
     queryFn: async () => {
       const { data, error } = await supabase.from('products').select('id, category_id, brand_id, unit_id')
       if (error) throw new Error(error.message)
@@ -97,6 +97,7 @@ export function Categories() {
       queryClient.invalidateQueries({ queryKey: ['brands'] }),
       queryClient.invalidateQueries({ queryKey: ['units'] }),
       queryClient.invalidateQueries({ queryKey: ['products'] }),
+      queryClient.invalidateQueries({ queryKey: ['products-lookup'] }),
     ])
   }
 
