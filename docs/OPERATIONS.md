@@ -53,6 +53,38 @@ To prove the boundary, re-run with `{"role":"anon"}` and `set local role anon` �
 
 ---
 
+## Finance ledger checks
+
+Every operational voucher posts a balanced double entry, so these two queries should always agree. Run
+them after any change to posting functions or cut-over data:
+
+```sql
+-- 1. the ledger must balance, and tie to the operational views
+select
+  (select sum(debit) - sum(credit) from public.journal_lines)                       as trial_balance_diff,
+  (select sum(balance) from public.account_balances where system_key = 'receivable')
+    - (select sum(balance) from public.customer_balances)                           as ar_diff,
+  (select sum(balance) from public.account_balances where system_key = 'payable')
+    - (select sum(balance) from public.supplier_balances)                           as ap_diff,
+  (select sum(balance) from public.account_balances where system_key = 'inventory')
+    - (select sum(stock_value) from public.stock_on_hand)                           as inventory_diff;
+
+-- 2. every posted voucher balances on its own
+select e.entry_no, sum(l.debit) dr, sum(l.credit) cr
+from public.journal_entries e join public.journal_lines l on l.entry_id = e.id
+group by e.id, e.entry_no
+having sum(l.debit) <> sum(l.credit);
+```
+
+Both results must be empty / zero. `post_journal()` refuses unbalanced vouchers, so a non-zero value means
+someone edited lines directly — restore from an `opening` re-post or reverse the affected voucher.
+
+Role boundaries can be checked the same way as other modules (see above): a cashier calling
+`create_expense`, `create_journal_entry` or `transfer_funds` must get
+*“Your role cannot post to the ledger”*, and `void_journal_entry` is admin/manager only.
+
+---
+
 ## Demo accounts
 
 | Role | Email | Password |

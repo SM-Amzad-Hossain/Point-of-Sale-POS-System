@@ -14,10 +14,16 @@ import {
   Clock3,
   CreditCard,
   Gauge,
+  Banknote,
   HandCoins,
   Lock,
   MapPin,
   Package,
+  FileBarChart,
+  FileSpreadsheet,
+  LayoutGrid,
+  TrendingDown,
+  TrendingUp,
   PackageSearch,
   Receipt,
   RotateCcw,
@@ -187,6 +193,15 @@ export function Dashboard() {
     },
   })
 
+  const { data: ledgerSnapshot = { entries: 0 } } = useQuery({
+    queryKey: ['dashboard-ledger'],
+    queryFn: async () => {
+      const { count, error } = await supabase.from('journal_entries').select('id', { count: 'exact', head: true })
+      if (error) return { entries: 0 }
+      return { entries: count ?? 0 }
+    },
+  })
+
   const { data: activity = [] } = useQuery({
     queryKey: ['activity', 6],
     queryFn: async () => {
@@ -264,6 +279,13 @@ export function Dashboard() {
       to: '/sales',
       phase: 4,
     },
+    {
+      title: 'Review the finance ledger',
+      description: 'Every invoice, purchase and payment already posts a balanced double entry.',
+      done: ledgerSnapshot.entries > 0,
+      to: '/accounts/reports',
+      phase: 5,
+    },
   ]
 
   const completed = checklist.filter((item) => item.done).length
@@ -306,13 +328,13 @@ export function Dashboard() {
   })
   const nextPhase = phases.find((phase) => !livePhases.includes(phase))
 
-  const phaseFourLinks = [
-    { label: 'POS terminal', to: '/pos', icon: ShoppingCart, meta: 'Scan, hold, split payment' },
-    { label: 'Sales & invoices', to: '/sales', icon: Receipt, meta: `${salesSnapshot.totalCount} invoices` },
-    { label: 'Returns & exchanges', to: '/sales/returns', icon: RotateCcw, meta: 'Refund, exchange, wastage' },
-    { label: 'Due collection', to: '/sales/collections', icon: Wallet, meta: `${currency(receivable, { compact: true, decimals: false })} receivable` },
-    { label: 'Purchase vouchers', to: '/purchases', icon: ClipboardList, meta: 'Supplier purchasing' },
-    { label: 'Stock on hand', to: '/inventory', icon: Boxes, meta: `${currency(inventory.stockValue, { compact: true, decimals: false })} valued` },
+  const phaseFiveLinks = [
+    { label: 'Chart of accounts', to: '/accounts', icon: LayoutGrid, meta: 'Heads, types and live balances' },
+    { label: 'Journal vouchers', to: '/accounts/journal', icon: FileSpreadsheet, meta: `${ledgerSnapshot.entries} posted vouchers` },
+    { label: 'Expenses', to: '/accounts/expenses', icon: TrendingDown, meta: 'Rent, salaries, utilities' },
+    { label: 'Other income', to: '/accounts/income', icon: TrendingUp, meta: 'Non-sales receipts' },
+    { label: 'Bank & cash', to: '/accounts/banks', icon: Banknote, meta: 'Balances, transfers, ledger' },
+    { label: 'Financial reports', to: '/accounts/reports', icon: FileBarChart, meta: 'Trial balance to balance sheet' },
   ]
 
   return (
@@ -495,13 +517,13 @@ export function Dashboard() {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>New in Phase 4</CardTitle>
-                <CardDescription>Selling is live end to end.</CardDescription>
+                <CardTitle>New in Phase 5</CardTitle>
+                <CardDescription>The ledger is live end to end.</CardDescription>
               </div>
               <Badge tone="brand">Live</Badge>
             </CardHeader>
             <CardContent className="space-y-1 pt-2">
-              {phaseFourLinks.map((link) => (
+              {phaseFiveLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}

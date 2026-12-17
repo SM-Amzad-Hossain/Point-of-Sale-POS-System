@@ -1,7 +1,9 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '../../lib/utils'
 
-type Tone = 'brand' | 'slate' | 'amber' | 'rose' | 'indigo' | 'sky' | 'outline'
+export type BadgeTone = 'brand' | 'slate' | 'amber' | 'rose' | 'indigo' | 'sky' | 'outline'
+
+type Tone = BadgeTone
 
 const tones: Record<Tone, string> = {
   brand: 'bg-brand-50 text-brand-700 ring-brand-200',

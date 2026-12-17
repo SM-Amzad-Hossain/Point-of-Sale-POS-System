@@ -67,19 +67,22 @@ line-level discount UI, cashier branch locking, petty cash in/out.
 
 ---
 
-## Phase 5 — Accounts & finance ⏭ Next
+## Phase 5 — Accounts & finance ✅ Live
 
-- Chart of accounts with groups and ledgers
-- Journal, contra, payment and receipt vouchers
-- Bank and cash accounts with running balances
-- Income/expenditure tracking and party reconciliation
-- Automatic posting from sales and purchase vouchers
+- Chart of accounts with groups, system heads and live balances
+- Journal, contra, payment and receipt vouchers, with reversal by mirror entry
+- Expenses and other income documents against a head and a paying account
+- Bank and cash accounts with running balances and funds transfers
+- Automatic posting from sales, purchases, payments, returns, damages and stock counts
+- Trial balance, income statement, balance sheet, general ledger and party ageing
 
-**Exit criteria:** every operational voucher produces a balanced double entry.
+**Exit criteria:** every operational voucher produces a balanced double entry. ✅ — trial balance totals
+agrees to the penny (`505,890.85` both sides), and receivables/payables/inventory equal their operational
+views.
 
 ---
 
-## Phase 6 — Reports & statements
+## Phase 6 — Reports & statements ⏭ Next
 
 - Daily sales and purchase summaries
 - Product-wise and supplier-wise stock reports

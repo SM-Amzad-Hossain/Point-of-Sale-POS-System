@@ -32,6 +32,12 @@ import { PosTerminal } from './pages/PosTerminal'
 import { Sales } from './pages/Sales'
 import { SalesReturns } from './pages/SalesReturns'
 import { CustomerCollections } from './pages/CustomerCollections'
+import { ChartOfAccounts } from './pages/ChartOfAccounts'
+import { JournalVouchers } from './pages/JournalVouchers'
+import { BankAndCash } from './pages/BankAndCash'
+import { Expenses } from './pages/Expenses'
+import { OtherIncome } from './pages/OtherIncome'
+import { FinancialReports } from './pages/FinancialReports'
 import { allNavItems } from './modules/navigation'
 
 function RequireAuth() {
@@ -223,6 +229,55 @@ export default function App() {
             element={
               <RequireModule module="inventory">
                 <StockCounts />
+              </RequireModule>
+            }
+          />
+
+          <Route
+            path="accounts"
+            element={
+              <RequireModule module="accounts">
+                <ChartOfAccounts />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="accounts/journal"
+            element={
+              <RequireModule module="accounts">
+                <JournalVouchers />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="accounts/expenses"
+            element={
+              <RequireModule module="accounts">
+                <Expenses />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="accounts/income"
+            element={
+              <RequireModule module="accounts">
+                <OtherIncome />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="accounts/banks"
+            element={
+              <RequireModule module="accounts">
+                <BankAndCash />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="accounts/reports"
+            element={
+              <RequireModule module="accounts">
+                <FinancialReports />
               </RequireModule>
             }
           />
