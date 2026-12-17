@@ -24,7 +24,7 @@ const matrix: Record<UserRole, ModuleKey[]> = {
   ],
   manager: [
     'dashboard', 'pos', 'sales', 'purchases', 'inventory', 'catalog', 'customers',
-    'suppliers', 'reports', 'website', 'team', 'activity', 'profile',
+    'suppliers', 'accounts', 'reports', 'website', 'team', 'activity', 'profile',
   ],
   accountant: [
     'dashboard', 'sales', 'purchases', 'customers', 'suppliers', 'accounts', 'reports', 'profile',
@@ -38,7 +38,17 @@ export function can(role: UserRole | null | undefined, module: ModuleKey) {
   return matrix[role].includes(module)
 }
 
-export type WriteArea = 'catalog' | 'customers' | 'suppliers' | 'purchases' | 'inventory' | 'sales' | 'settings' | 'team'
+export type WriteArea =
+  | 'catalog'
+  | 'customers'
+  | 'suppliers'
+  | 'purchases'
+  | 'inventory'
+  | 'sales'
+  | 'finance'
+  | 'finance_admin'
+  | 'settings'
+  | 'team'
 
 const writeMatrix: Record<WriteArea, UserRole[]> = {
   catalog: ['admin', 'manager', 'storekeeper'],
@@ -47,6 +57,8 @@ const writeMatrix: Record<WriteArea, UserRole[]> = {
   purchases: ['admin', 'manager', 'storekeeper'],
   inventory: ['admin', 'manager', 'storekeeper'],
   sales: ['admin', 'manager', 'cashier'],
+  finance: ['admin', 'manager', 'accountant'],
+  finance_admin: ['admin', 'manager'],
   settings: ['admin'],
   team: ['admin'],
 }
@@ -72,6 +84,7 @@ export const permissionSummary: Record<UserRole, string[]> = {
     'Run POS and sales operations',
     'Purchasing, receiving and stock control',
     'Customers, suppliers and team rosters',
+    'Cash, bank, expenses and voucher posting',
     'Operational and sales reporting',
   ],
   accountant: [

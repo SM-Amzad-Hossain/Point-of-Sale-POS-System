@@ -4,8 +4,9 @@ A multi-branch retail operating suite: barcode point of sale, purchasing, invent
 supplier ledgers, double-entry accounts, financial reporting and a public-facing website.
 
 Built in **seven deliberate phases** so each module is exercised end to end before the next one lands.
-**Phases 1–4 are live**: foundation & access control, catalogue and partners, purchasing with
-branch-level inventory, and selling through the POS terminal with dues, returns and cash shifts.
+**Phases 1–5 are live**: foundation & access control, catalogue and partners, purchasing with
+branch-level inventory, selling through the POS terminal with dues, returns and cash shifts, and a
+double-entry finance ledger with statements.
 
 | | |
 |---|---|
@@ -90,6 +91,20 @@ the host-level `404 NOT_FOUND` on refresh, environment variables and Supabase Au
 - **Cash shifts** — open with a float, sell, close against counted cash; expected drawer vs difference.
 - **Voiding** — admin/manager only, with stock restoration and a reason on the audit trail.
 
+### Accounts & finance (Phase 5)
+
+- **Chart of accounts** — 22 seeded heads across asset/liability/equity/income/expense, live debit and
+  credit totals, admin-managed heads, system heads wired to documents and locked from edits.
+- **Automatic double entry** — sales, purchases, supplier payments, customer receipts, returns, damages
+  and stock counts each post a balanced voucher; deferrable triggers mean the whole document posts once.
+- **Manual journals** — multi-line vouchers with a live Dr/Cr check, expandable legs, and reversal by
+  mirror entry (admin/manager, once per voucher).
+- **Expenses & other income** — `EXP-…` / `INC-…` documents against a head and a cash or bank account.
+- **Bank & cash** — drawers and bank accounts with running balances, transfers between them and a
+  movement ledger.
+- **Statements** — trial balance, income statement, balance sheet, general ledger per account and
+  receivable/payable ageing (0–30 / 31–60 / 61–90 / 90+), all with date presets.
+
 Everything that belongs to a later phase is visible in the navigation with its phase badge and opens a
 "coming next" page that explains exactly what that phase delivers.
 
@@ -103,12 +118,14 @@ Everything that belongs to a later phase is visible in the navigation with its p
 | 2 | Catalogue & partners (products, categories, barcodes, customers, suppliers) | ✅ Live |
 | 3 | Purchasing & inventory (purchases, payments, returns, stock, transfers, damages, counts) | ✅ Live |
 | 4 | Sales & POS terminal (terminal, invoices, returns, dues, shifts) | ✅ Live |
-| 5 | Accounts & finance | Next |
-| 6 | Reports & statements | Planned |
+| 5 | Accounts & finance (COA, journals, expenses, banks, statements) | ✅ Live |
+| 6 | Reports & statements | Next |
 | 7 | Public website & messaging | Planned |
 
 Full detail: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Phase notes:
-[`docs/phases/PHASE-1.md`](docs/phases/PHASE-1.md) · [`docs/phases/PHASE-2.md`](docs/phases/PHASE-2.md)
+[`docs/phases/PHASE-1.md`](docs/phases/PHASE-1.md) · [`docs/phases/PHASE-2.md`](docs/phases/PHASE-2.md) ·
+[`docs/phases/PHASE-3.md`](docs/phases/PHASE-3.md) · [`docs/phases/PHASE-4.md`](docs/phases/PHASE-4.md) ·
+[`docs/phases/PHASE-5.md`](docs/phases/PHASE-5.md)
 
 Troubleshooting (sign-in, database grants, verifying RLS): [`docs/OPERATIONS.md`](docs/OPERATIONS.md)
 
@@ -120,13 +137,17 @@ Troubleshooting (sign-in, database grants, verifying RLS): [`docs/OPERATIONS.md`
 src/
 ├── components/
 │   ├── catalog/    ProductModal, ProductAvatar
+│   ├── finance/    shared expense/income entry workspace
 │   ├── layout/     AppShell, Sidebar, Topbar, AuthLayout, PageHeader
 │   └── ui/         Button, Input, Select, Textarea, Card, Badge, Modal, Switch, Avatar…
 ├── context/        AuthProvider (session + profile), SettingsProvider (business + branch)
-├── lib/            supabase client, permissions + write matrix, barcode helpers, types, formatters
+├── lib/            supabase client, permissions + write matrix, ledger maths (finance.ts),
+│                   barcode helpers, types, formatters
 ├── modules/        navigation registry (the single source of truth for modules & phases)
 └── pages/          Dashboard, Products, Categories, BarcodeStudio, Customers, Suppliers,
-                    Settings, Branches, Team, Profile, Activity, Roadmap, ComingSoon…
+                    Settings, Branches, Team, Profile, Activity, Roadmap, ComingSoon,
+                    ChartOfAccounts, JournalVouchers, Expenses, OtherIncome, BankAndCash,
+                    FinancialReports…
 docs/               roadmap and per-phase delivery notes
 ```
 
