@@ -19,17 +19,20 @@ audit trail have been exercised end to end.
 
 ---
 
-## Phase 2 — Catalogue & partners
+## Phase 2 — Catalogue & partners ✅ Live
 
-- Product master: SKU, barcode, category, brand, unit, cost, selling price, VAT, reorder level
-- Categories, brands, units of measure
-- Barcode generation, bulk label printing, assignment
-- Customer profiles: contact, credit limit, opening due, price tier
-- Supplier directory: contact, payables, supply history
-- CSV import/export for products and partners
-- Global search (`⌘K`) powered by the catalogue
+- Product master: SKU, EAN-13 barcode, category, brand, unit, cost, selling price, wholesale price,
+  VAT, reorder level, image, active flag
+- Categories (hierarchical), brands, units of measure with decimal quantities
+- Barcode generation and A4 label printing (38×25 / 50×30 / 60×40 mm, 2–4 columns)
+- Customer profiles: contact, credit limit, opening due, retail/wholesale type
+- Supplier directory: contact person, opening payables
+- Auto-numbering: `SKU-0001`, `CUS-0001`, `SUP-0001`
+- Product search by name, SKU or barcode
 
-**Exit criteria:** a shop's full product and partner data can be loaded and searched.
+**Exit criteria:** a shop's full product and partner data can be loaded and searched. ✅
+
+**Deferred to a later pass:** CSV import/export, product variants, the global `⌘K` palette.
 
 ---
 

@@ -38,7 +38,7 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
   const meta = roleMeta(role)
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
@@ -100,7 +100,7 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
           <Link
             to="/products"
             className="hidden h-9 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-[13px] text-slate-400 transition hover:bg-white sm:flex"
-            title="Search arrives with the catalogue in Phase 2"
+            title="Search the catalogue"
           >
             <Search className="h-4 w-4" />
             <span>Search…</span>

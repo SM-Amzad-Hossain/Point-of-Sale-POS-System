@@ -72,7 +72,7 @@ export function AuthLayout({
           {phases.slice(0, 4).map((phase) => (
             <div key={phase.number} className="flex items-center gap-2 text-[11px] text-slate-400">
               <CheckCircle2
-                className={phase.number === 1 ? 'h-3.5 w-3.5 text-brand-400' : 'h-3.5 w-3.5 text-slate-600'}
+                className={phase.number <= 2 ? 'h-3.5 w-3.5 text-brand-400' : 'h-3.5 w-3.5 text-slate-600'}
               />
               Phase {phase.number} · {phase.title.split(' & ')[0]}
             </div>
@@ -89,7 +89,7 @@ export function AuthLayout({
             <span className="text-sm font-bold tracking-tight text-slate-900">Nexus POS</span>
           </Link>
           <span className="ml-auto rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-200">
-            Phase 1 · Foundation
+            Phases 1–2 live
           </span>
         </div>
 

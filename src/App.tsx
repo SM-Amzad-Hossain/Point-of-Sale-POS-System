@@ -5,15 +5,20 @@ import { useAuth } from './context/AuthProvider'
 import { can, type ModuleKey } from './lib/permissions'
 import { AccessDenied } from './pages/AccessDenied'
 import { Activity } from './pages/Activity'
+import { BarcodeStudio } from './pages/BarcodeStudio'
 import { Branches } from './pages/Branches'
+import { Categories } from './pages/Categories'
 import { ComingSoon } from './pages/ComingSoon'
+import { Customers } from './pages/Customers'
 import { Dashboard } from './pages/Dashboard'
 import { Login } from './pages/Login'
 import { NoAccess } from './pages/NoAccess'
 import { NotFound } from './pages/NotFound'
+import { Products } from './pages/Products'
 import { Profile } from './pages/Profile'
 import { Roadmap } from './pages/Roadmap'
 import { SettingsBusiness } from './pages/SettingsBusiness'
+import { Suppliers } from './pages/Suppliers'
 import { Signup } from './pages/Signup'
 import { Team } from './pages/Team'
 import { allNavItems } from './modules/navigation'
@@ -46,6 +51,47 @@ export default function App() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="roadmap" element={<Roadmap />} />
           <Route path="profile" element={<Profile />} />
+
+          <Route
+            path="products"
+            element={
+              <RequireModule module="catalog">
+                <Products />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="categories"
+            element={
+              <RequireModule module="catalog">
+                <Categories />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="barcode"
+            element={
+              <RequireModule module="catalog">
+                <BarcodeStudio />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="customers"
+            element={
+              <RequireModule module="customers">
+                <Customers />
+              </RequireModule>
+            }
+          />
+          <Route
+            path="suppliers"
+            element={
+              <RequireModule module="suppliers">
+                <Suppliers />
+              </RequireModule>
+            }
+          />
 
           <Route
             path="settings"

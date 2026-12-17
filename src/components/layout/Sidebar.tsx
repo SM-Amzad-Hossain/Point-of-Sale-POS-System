@@ -27,7 +27,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       />
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex flex-col bg-gradient-to-b from-ink-900 via-ink-900 to-ink-950 text-slate-300 transition-[width,transform] duration-200',
+          'no-print fixed inset-y-0 left-0 z-50 flex flex-col bg-gradient-to-b from-ink-900 via-ink-900 to-ink-950 text-slate-300 transition-[width,transform] duration-200',
           'border-r border-white/5',
           collapsed ? 'w-[78px]' : 'w-[264px]',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
@@ -120,10 +120,10 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             <div className="mb-3 rounded-xl bg-gradient-to-br from-brand-500/15 to-brand-700/5 p-3 ring-1 ring-inset ring-brand-400/20">
               <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-brand-300">
                 <Sparkles className="h-3.5 w-3.5" />
-                Phase 1 live
+                Phase 2 live
               </div>
               <p className="mt-1 text-[12px] leading-snug text-slate-400">
-                Foundation, access control and settings are ready. Catalogue lands in Phase 2.
+                Catalogue, barcodes and partner records are ready. Purchasing lands in Phase 3.
               </p>
             </div>
           ) : null}

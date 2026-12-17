@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { cn } from '../../lib/utils'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -27,7 +28,7 @@ export function AppShell() {
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
-      <div className={collapsed ? 'lg:pl-[78px]' : 'lg:pl-[264px]'} style={{ transition: 'padding 200ms' }}>
+      <div className={cn('app-content', collapsed ? 'lg:pl-[78px]' : 'lg:pl-[264px]')} style={{ transition: 'padding 200ms' }}>
         <Topbar onOpenMobile={() => setMobileOpen(true)} />
         <main className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
           <Outlet />

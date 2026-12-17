@@ -4,7 +4,7 @@ A multi-branch retail operating suite: barcode point of sale, purchasing, invent
 supplier ledgers, double-entry accounts, financial reporting and a public-facing website.
 
 Built in **seven deliberate phases** so each module is exercised end to end before the next one lands.
-**Phase 1 (foundation & access control) is live** in this repository.
+**Phases 1–2 are live**: foundation & access control, plus the catalogue and partner directory.
 
 | | |
 |---|---|
@@ -37,7 +37,7 @@ npm run dev        # http://localhost:5173
 
 ---
 
-## What is live today (Phase 1)
+## What is live today (Phases 1–2)
 
 - **Authentication** — email/password sign-in, persisted sessions, self-service password change.
 - **Role-based access** — five roles (admin, manager, accountant, cashier, storekeeper) enforced in the
@@ -50,6 +50,17 @@ npm run dev        # http://localhost:5173
 - **App shell** — collapsible sidebar with phase-aware navigation, branch switcher, role-aware menus,
   profile page, roadmap, access-denied and 404 states.
 
+### Catalogue & partners (Phase 2)
+
+- **Products** — searchable master with SKU, EAN-13 barcode, category, brand, unit, cost/selling/wholesale
+  price, VAT %, reorder level, image and active flag.
+- **Categories, brands & units** — taxonomy with product counts, decimal-quantity units, guarded deletes.
+- **Barcode studio** — generate valid EAN-13 codes for products missing one, and print shelf labels on A4
+  (38×25 / 50×30 / 60×40 mm, 2–4 columns, optional name/price/SKU).
+- **Customers** — retail/wholesale profiles, credit limits, opening dues and contact details.
+- **Suppliers** — vendor directory with contact person and opening payables.
+- **Auto-numbering** — `SKU-0001`, `CUS-0001`, `SUP-0001` issued by database counters.
+
 Everything that belongs to a later phase is visible in the navigation with its phase badge and opens a
 "coming next" page that explains exactly what that phase delivers.
 
@@ -60,15 +71,15 @@ Everything that belongs to a later phase is visible in the navigation with its p
 | Phase | Theme | Status |
 |---|---|---|
 | 1 | Foundation & access control | ✅ Live |
-| 2 | Catalogue & partners (products, categories, barcodes, customers, suppliers) | Next |
-| 3 | Purchasing & inventory | Planned |
+| 2 | Catalogue & partners (products, categories, barcodes, customers, suppliers) | ✅ Live |
+| 3 | Purchasing & inventory | Next |
 | 4 | Sales & POS terminal | Planned |
 | 5 | Accounts & finance | Planned |
 | 6 | Reports & statements | Planned |
 | 7 | Public website & messaging | Planned |
 
-Full detail: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Phase 1 notes:
-[`docs/phases/PHASE-1.md`](docs/phases/PHASE-1.md)
+Full detail: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Phase notes:
+[`docs/phases/PHASE-1.md`](docs/phases/PHASE-1.md) · [`docs/phases/PHASE-2.md`](docs/phases/PHASE-2.md)
 
 ---
 
@@ -77,12 +88,14 @@ Full detail: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Phase 1 notes:
 ```
 src/
 ├── components/
+│   ├── catalog/    ProductModal, ProductAvatar
 │   ├── layout/     AppShell, Sidebar, Topbar, AuthLayout, PageHeader
 │   └── ui/         Button, Input, Select, Textarea, Card, Badge, Modal, Switch, Avatar…
 ├── context/        AuthProvider (session + profile), SettingsProvider (business + branch)
-├── lib/            supabase client, permissions matrix, types, formatters
+├── lib/            supabase client, permissions + write matrix, barcode helpers, types, formatters
 ├── modules/        navigation registry (the single source of truth for modules & phases)
-└── pages/          Dashboard, Settings, Branches, Team, Profile, Activity, Roadmap, ComingSoon…
+└── pages/          Dashboard, Products, Categories, BarcodeStudio, Customers, Suppliers,
+                    Settings, Branches, Team, Profile, Activity, Roadmap, ComingSoon…
 docs/               roadmap and per-phase delivery notes
 ```
 
@@ -95,7 +108,7 @@ docs/               roadmap and per-phase delivery notes
 
 ---
 
-## Database (Phase 1)
+## Database (Phases 1–2)
 
 | Table | Purpose |
 |---|---|
@@ -103,10 +116,18 @@ docs/               roadmap and per-phase delivery notes
 | `branches` | Outlets / warehouses / head office, one flagged `is_main` |
 | `profiles` | Staff profile linked to `auth.users`, carrying role, branch and status |
 | `audit_logs` | Append-only activity trail (`action`, `entity`, `details` JSONB) |
+| `product_categories` | Hierarchical product groups |
+| `brands` | Brand master |
+| `units` | Units of measure with decimal-quantity flag |
+| `products` | Product master: SKU, EAN-13, pricing, VAT, reorder level, image |
+| `customers` | Retail/wholesale profiles, credit limits, opening dues |
+| `suppliers` | Vendor directory with opening payables |
+| `code_counters` | Sequence source for `next_code()` document numbering |
 
 Helper functions: `current_role()`, `is_admin()`, `is_staff()`, `staff_exists()`,
-`business_summary()`, plus triggers `handle_new_user` (auto-provisions a profile) and
-`guard_profile_fields` (blocks self-service privilege escalation).
+`business_summary()`, `next_code()`, `ean13_check()`, plus triggers `handle_new_user`
+(auto-provisions a profile), `guard_profile_fields` (blocks self-service privilege escalation),
+`set_entity_code` / `set_product_sku` (document numbering) and `touch_updated_at`.
 
 ### Security model
 
@@ -114,6 +135,8 @@ Helper functions: `current_role()`, `is_admin()`, `is_staff()`, `staff_exists()`
 - Staff can read the directory, update only their own profile, and cannot change their role, branch,
   employee code or active flag — a database trigger rejects it even if the API is called directly.
 - Only administrators can write settings and branches; only admins/managers can read the audit log.
+- Catalogue writes are limited to admin/manager/storekeeper, customer writes to admin/manager/cashier and
+  supplier writes to admin/manager/storekeeper — mirrored exactly in the UI (`canWrite`) and in RLS.
 - Every write from the UI is recorded with the acting user's email.
 
 ---
@@ -134,4 +157,6 @@ Helper functions: `current_role()`, `is_admin()`, `is_staff()`, `staff_exists()`
 - Staff self-register through the invite link and start as **Cashier**; an admin then assigns the role.
   Email-based invitations arrive with the messaging work in Phase 7.
 - Single business per workspace (branches, not tenants). Multi-tenancy can be layered on later.
-- The dashboard intentionally reports foundation metrics; sales/stock KPIs arrive with Phases 3–4.
+- Products are single-SKU (no size/colour variants yet) and CSV import/export is deferred.
+- Opening stock is not loaded here — Phase 3 introduces the branch stock ledger.
+- Website content and SMS/email notifications arrive in Phase 7.

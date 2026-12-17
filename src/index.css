@@ -76,3 +76,50 @@
 @utility animate-rise {
   animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* ---------- Barcode label printing ---------- */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .no-print,
+  aside,
+  header {
+    display: none !important;
+  }
+
+  .app-content {
+    padding-left: 0 !important;
+  }
+
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .print-area {
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .print-area > div {
+    padding: 0 !important;
+  }
+
+  .print-grid {
+    max-width: none !important;
+    gap: 2mm !important;
+  }
+
+  .print-label {
+    border: 1px dashed #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}

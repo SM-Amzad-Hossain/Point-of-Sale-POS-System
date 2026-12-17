@@ -7,7 +7,12 @@ import { allNavItems, navigation, phases } from '../modules/navigation'
 import { cn, percent } from '../lib/utils'
 
 export function Roadmap() {
-  const liveCount = phases.filter((phase) => phase.number === 1).length
+  const livePhases = phases.filter((phase) => {
+    const items = allNavItems.filter((item) => item.phase === phase.number)
+    return items.length > 0 && items.every((item) => item.status === 'live')
+  })
+  const nextPhase = phases.find((phase) => !livePhases.includes(phase))
+  const liveCount = livePhases.length
   const progress = percent(liveCount, phases.length)
 
   return (
@@ -17,7 +22,7 @@ export function Roadmap() {
         description="Nexus POS is being built in seven deliberate phases so every module can be tested before the next one lands."
         actions={
           <Badge tone="brand">
-            Phase 1 of 7 · {progress}% shipped
+            {liveCount} of {phases.length} phases live · {progress}% shipped
           </Badge>
         }
       />
@@ -30,10 +35,12 @@ export function Roadmap() {
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-brand-300">
                 <Rocket className="h-4 w-4" /> Current build
               </p>
-              <h2 className="mt-1 text-xl font-bold tracking-tight">Foundation &amp; access control</h2>
+              <h2 className="mt-1 text-xl font-bold tracking-tight">
+                Then → {nextPhase?.title ?? 'Complete'}
+              </h2>
               <p className="mt-1 max-w-xl text-[13px] text-slate-400">
-                Authentication, roles, branches, business identity and the audit trail are live. Everything after this
-                builds on those primitives.
+                {liveCount} of {phases.length} phases are live: foundation, access control, catalogue and partners.
+                Purchasing, POS, accounts and reporting follow in order.
               </p>
             </div>
             <div className="flex items-center gap-1.5">
@@ -42,7 +49,11 @@ export function Roadmap() {
                   key={phase.number}
                   className={cn(
                     'h-1.5 w-8 rounded-full',
-                    phase.number === 1 ? 'bg-brand-400' : phase.number === 2 ? 'bg-white/30' : 'bg-white/10',
+                    phase.number <= liveCount
+                      ? 'bg-brand-400'
+                      : phase.number === liveCount + 1
+                        ? 'bg-white/30'
+                        : 'bg-white/10',
                   )}
                   title={`Phase ${phase.number}`}
                 />
@@ -55,8 +66,8 @@ export function Roadmap() {
       <div className="space-y-4">
         {phases.map((phase) => {
           const items = allNavItems.filter((item) => item.phase === phase.number)
-          const isLive = phase.number === 1
-          const isNext = phase.number === 2
+          const isLive = livePhases.includes(phase)
+          const isNext = phase === nextPhase
           return (
             <Card key={phase.number} className={cn('overflow-hidden', isLive && 'ring-1 ring-brand-200')}>
               <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-start">
