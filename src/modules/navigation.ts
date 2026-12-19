@@ -200,20 +200,6 @@ export const navigation: NavGroup[] = [
         module: 'suppliers',
         description: 'Supplier directory with payables and supply history.',
       },
-      {
-        label: 'Team & Staff',
-        to: '/team',
-        icon: Users,
-        module: 'team',
-        description: 'Staff accounts, roles, branch assignment and access control.',
-      },
-      {
-        label: 'Branches',
-        to: '/branches',
-        icon: Building2,
-        module: 'settings',
-        description: 'Outlets and warehouses with their own stock and registers.',
-      },
     ],
   },
   {
@@ -354,11 +340,25 @@ export const navigation: NavGroup[] = [
         description: 'Business identity, currency, tax and document numbering.',
       },
       {
+        label: 'Team & Staff',
+        to: '/team',
+        icon: Users,
+        module: 'team',
+        description: 'Staff accounts, roles, branch assignment and access control.',
+      },
+      {
+        label: 'Branches',
+        to: '/branches',
+        icon: Building2,
+        module: 'settings',
+        description: 'Outlets and warehouses with their own stock and registers.',
+      },
+      {
         label: 'Activity Log',
         to: '/activity',
         icon: Activity,
         module: 'activity',
-        description: 'Who changed what, and when — the audit trail.',
+        description: 'Who changed what, and when: the audit trail.',
       },
       {
         label: 'My Profile',

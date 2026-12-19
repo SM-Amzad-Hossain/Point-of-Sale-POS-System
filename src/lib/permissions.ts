@@ -14,7 +14,6 @@ export type ModuleKey =
   | 'website'
   | 'settings'
   | 'team'
-  | 'website'
   | 'activity'
   | 'profile'
 
