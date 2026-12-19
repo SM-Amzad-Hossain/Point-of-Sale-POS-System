@@ -31,6 +31,12 @@ alter default privileges in schema public grant all on routines to anon, authent
 Grants are **not** a security hole: row level security is enabled on every table and still decides which
 rows each role may read or write.
 
+> **Careful with the routine grants.** `grant all on all routines` and the matching
+> `alter default privileges` line hand `anon` and `authenticated` EXECUTE on *every* function, which is
+> exactly what the Supabase linter warns about. Table and sequence grants are safe to re-apply wholesale.
+> After re-running the routine lines, re-apply the function hardening described in
+> [Supabase security linter](#supabase-security-linter) below.
+
 ### Verify as the API roles
 
 Run this in the SQL editor to confirm a staff account can see its data:
@@ -175,6 +181,56 @@ step changes — the queue, templates and statuses stay.
   It upserts by id and never deletes. Operational and financial data needs a DBA-run import.
 
 Keep the full snapshot off-site: it contains customer contacts and the complete ledger.
+
+---
+
+## Supabase security linter
+
+The dashboard linter (Database -> Linter) runs the SECURITY checks below against this project.
+Migration `security_linter_hardening` in the project's migration history carries the SQL.
+
+| Lint | Status | What was done |
+|---|---|---|
+| `security_definer_view` (ERROR) | fixed | All seven `public_*` views run with `security_invoker = on`. Anonymous reads go through published-only policies and column level grants. |
+| `function_search_path_mutable` | fixed | `touch_updated_at`, `ean13_check`, `slugify`, `set_site_slug` and `render_template` are pinned with `set search_path = public`. |
+| `rls_policy_always_true` | fixed | `audit_logs.audit_insert` now has `with check (user_id = auth.uid() or user_id is null)`, so an audit row can no longer claim to belong to another user. |
+| `public_bucket_allows_listing` | fixed | The anonymous SELECT policy on the `media` bucket became `media_staff_read` (`to authenticated`). Files still load from known public URLs; anonymous clients can no longer list the bucket. |
+| `anon_security_definer_function_executable` | reduced to 4 keepers | See below. |
+| `authenticated_security_definer_function_executable` | reduced to 27 keepers | See below. |
+| `auth_leaked_password_protection` | needs the dashboard | Not settable from SQL or the management API. Turn it on at Authentication -> Password -> "Prevent use of leaked passwords". |
+
+### Function execute grants
+
+SECURITY DEFINER functions in `public` are executable only by the roles that need them. Everything
+else was revoked from `public`, `anon` and `authenticated`, and new functions no longer inherit an
+open grant (the default privileges for `postgres` grant execute to `service_role` only):
+
+- `anon`: `staff_exists` (login page check), `submit_contact_message` (public contact form),
+  `is_staff` and `current_role` (both appear in row level security policies, which run as the caller).
+- `authenticated`: the 23 RPCs the app calls (`finalize_sale`, `create_*`, `record_*`, `void_*`,
+  `open_shift`/`close_shift`, `queue_due_reminders`, `queue_low_stock_alerts`, `mark_notification`,
+  `transfer_funds`), plus `submit_contact_message`, `is_staff`, `is_admin` and `current_role` for the
+  same policy reason.
+- `service_role` keeps execute on everything.
+
+Everything else is internal: trigger functions (`trg_*`, `set_document_number`, `set_invoice_number`,
+`set_product_sku`, `set_entity_code`, `guard_profile_fields`, `handle_new_user`) and helpers
+(`require_*`, `post_*`, `next_code`, `queue_message`, `stock_avg_cost`, `business_summary`, ...).
+Trigger functions do not check EXECUTE when they fire (verified with a probe as `authenticated` with
+the PUBLIC grant stripped), and calls made from inside a SECURITY DEFINER function run as the function
+owner, which keeps its grant.
+
+**When you add a new RPC**, grant it explicitly in the same migration:
+
+```sql
+grant execute on function public.my_new_rpc(<args>) to authenticated;
+```
+
+The linter will keep listing the app RPCs and the three policy helpers as WARN rows. Those are
+intentional: they are the app's API surface, every write RPC checks the caller's role inside the
+function through `require_*`, and the helpers are needed by policies that execute as the caller.
+Re-running the revoke block after a schema change is safe; it only ever removes execute from roles
+that are not in the keep lists.
 
 ---
 
