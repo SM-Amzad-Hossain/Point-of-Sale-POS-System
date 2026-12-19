@@ -55,14 +55,16 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="relative hidden md:block" ref={branchRef}>
+          <div className="relative" ref={branchRef}>
             <button
               type="button"
               onClick={() => setBranchOpen((open) => !open)}
-              className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-[13px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+              title={currentBranch?.name ?? 'Select branch'}
+              aria-label={`Active branch: ${currentBranch?.name ?? 'none selected'}. Switch branch`}
+              className="flex h-9 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-[13px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 md:justify-start"
             >
               <Building2 className="h-4 w-4 text-slate-400" />
-              <span className="max-w-[140px] truncate">{currentBranch?.name ?? 'Select branch'}</span>
+              <span className="hidden max-w-[140px] truncate md:inline">{currentBranch?.name ?? 'Select branch'}</span>
               <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
             </button>
             {branchOpen ? (

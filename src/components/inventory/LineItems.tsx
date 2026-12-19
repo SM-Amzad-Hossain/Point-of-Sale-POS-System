@@ -53,8 +53,8 @@ export function LineItems({
 
   return (
     <div className="space-y-2">
-      <div className="overflow-hidden rounded-xl border border-slate-200">
-        <table className="w-full text-left">
+      <div className="overflow-x-auto rounded-xl border border-slate-200">
+        <table className="w-full min-w-[520px] text-left">
           <thead>
             <tr className="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-400">
               <th className="px-2 py-2">Product</th>
