@@ -109,18 +109,36 @@ check above — the difference is always a posting rule, never rounding.
 ### What is public
 
 The public site reads **views**, never tables: `public_site_profile`, `public_notices`, `public_events`,
-`public_gallery_albums`, `public_gallery_photos`, `public_team`, `public_products`. Only published rows are
-exposed (notices also honour `expires_at`). `anon` has no privileges on the base tables.
+`public_gallery_albums`, `public_gallery_photos`, `public_team`, `public_products`.
+
+Every one of those views is declared `security_invoker = on`, so it runs with the caller's rights and the
+row level security policies on the base tables, not with the privileges of the view owner. `anon` therefore
+needs table access, and gets it in the narrowest form that keeps the site working:
+
+- content tables (`notices`, `events`, `gallery_albums`, `gallery_photos`, `website_team`): `select` is
+  granted, and the read policy returns **published rows only** (`is_published`, plus `expires_at` for
+  notices). Drafts are invisible to visitors but still visible to staff through `is_staff()`.
+- `products`: column level `select` on the shop columns only. `cost_price` and `reorder_level` are not
+  granted.
+- `app_settings`: column level `select` on the business identity columns only. Tax, numbering and
+  appearance settings are not granted.
+- `product_categories`: `id` and `name` only.
 
 ```sql
--- as an anonymous visitor: views work, tables do not
+-- as an anonymous visitor: published rows only, no drafts, no cost price
 begin;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
-select count(*) from public.public_notices;   -- succeeds
-select count(*) from public.notices;          -- permission denied
+select count(*) from public.public_notices;                          -- published notices
+select count(*) from public.notices where not is_published;          -- 0
+select count(*) from public.public_products;                         -- shop catalogue
+select cost_price from public.products limit 1;                      -- permission denied
 rollback;
 ```
+
+If a view is ever recreated without `security_invoker = on`, the Supabase linter reports
+`security_definer_view` and the view starts bypassing RLS. Re-run
+`alter view public.<name> set (security_invoker = on);` to fix it.
 
 Rules of thumb:
 
