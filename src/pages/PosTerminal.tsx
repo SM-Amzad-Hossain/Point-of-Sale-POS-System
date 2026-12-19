@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Banknote,
   Barcode,
+  ChevronUp,
   CreditCard,
   Minus,
   Pause,
@@ -473,7 +474,7 @@ export function PosTerminal() {
   })
 
   return (
-    <div className="pb-6">
+    <div className="pb-28 xl:pb-6">
       <PageHeader
         title="POS terminal"
         description="Scan or tap products, take split payments, hold a bill when the queue moves on."
@@ -593,7 +594,7 @@ export function PosTerminal() {
             </div>
           </div>
 
-          <div className="grid flex-1 auto-rows-min gap-2 overflow-y-auto p-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid flex-1 auto-rows-min gap-2 overflow-y-auto p-3 grid-cols-2 lg:grid-cols-3">
             {filteredProducts.length === 0 ? (
               <div className="col-span-full">
                 <EmptyState icon={Search} title="No products match" description="Try a name, SKU or barcode." />
@@ -629,7 +630,7 @@ export function PosTerminal() {
                         </p>
                       </div>
                     </div>
-                    <div className="mt-2 flex items-end justify-between">
+                    <div className="mt-2 flex flex-wrap items-end justify-between gap-1">
                       <span className="text-[13.5px] font-bold text-slate-900">{currency(price)}</span>
                       <Badge tone={qty <= 0 ? 'rose' : qty <= Number(product.reorder_level) ? 'amber' : 'brand'}>
                         {qty <= 0 ? 'Out' : `${formatNumber(qty, qty % 1 === 0 ? 0 : 2)} left`}
@@ -642,7 +643,7 @@ export function PosTerminal() {
           </div>
         </Card>
 
-        <Card className="flex h-fit flex-col xl:sticky xl:top-4">
+        <Card id="current-bill" className="flex h-fit flex-col xl:sticky xl:top-4">
           <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
             <div className="flex items-center gap-2">
               <ShoppingCart className="h-4 w-4 text-slate-400" />
@@ -804,6 +805,25 @@ export function PosTerminal() {
           </div>
         </Card>
       </div>
+
+      {cart.length > 0 ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-md xl:hidden">
+          <button
+            type="button"
+            onClick={() => document.getElementById('current-bill')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="flex w-full items-center justify-between gap-3 rounded-xl bg-brand-600 px-4 py-3 text-white shadow-pop"
+          >
+            <span className="flex items-center gap-2 text-[13px] font-semibold">
+              <ShoppingCart className="h-4 w-4" />
+              {formatNumber(itemCount, 0)} {itemCount === 1 ? 'item' : 'items'}
+            </span>
+            <span className="flex items-center gap-1.5 text-[14px] font-bold">
+              {currency(total)}
+              <ChevronUp className="h-4 w-4" />
+            </span>
+          </button>
+        </div>
+      ) : null}
 
       {/* Payment */}
       <Modal

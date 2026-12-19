@@ -326,7 +326,7 @@ export function Appearance() {
             <CardDescription>Live preview with the selected paper and type size.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex justify-center rounded-xl bg-slate-100 p-4">
+            <div className="flex justify-center overflow-x-auto rounded-xl bg-slate-100 p-4">
               <div
                 className="border border-slate-300 px-3 py-4 shadow-sm"
                 style={{
