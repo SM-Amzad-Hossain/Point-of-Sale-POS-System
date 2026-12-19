@@ -91,7 +91,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         // If the user left the app on the offline screen and comes back with a
         // connection, retry automatically.
