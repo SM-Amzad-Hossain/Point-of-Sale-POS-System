@@ -1,0 +1,95 @@
+name: Android APK
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install Capacitor dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build debug and release APKs
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug assembleRelease
+
+      - name: Collect APKs and checksums
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/seba-bazar-v1.0.0-debug.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/seba-bazar-v1.0.0-release.apk"
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh dist
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: seba-bazar-apk-${{ github.run_number }}
+          path: mobile/dist/*
+          retention-days: 90
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: apk-latest
+          name: "সেবা বাজার (allsheba.com) — Android APK"
+          body: |
+            Android app for **সেবা বাজার** — https://allsheba.com/
+
+            ### Download
+            - **`seba-bazar-v1.0.0-release.apk`** — signed release build (recommended)
+            - `seba-bazar-v1.0.0-debug.apk` — debug build for testing
+
+            ### Install on your phone
+            1. Download `seba-bazar-v1.0.0-release.apk`.
+            2. Open it; if Android asks, allow **"Install unknown apps"** for your browser/Files app.
+            3. Install → open **সেবা বাজার**.
+
+            Works on Android 7.0 (API 24) and newer.
+
+            SHA-256 checksums are in `SHA256SUMS.txt`.
+          files: mobile/dist/*
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

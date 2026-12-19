@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>সেবা বাজার — সংযোগ নেই</title>
+    <style>
+      :root {
+        --green-700: #0b6e3c;
+        --green-600: #0e9e58;
+        --green-500: #17a95b;
+        --orange: #f58634;
+        --ink: #122b1f;
+        --ink-soft: #4a5d52;
+        --mint-soft: #eaf6ef;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 32px 24px;
+        font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: var(--ink);
+        text-align: center;
+        background: linear-gradient(180deg, #f3fbf6 0%, #ffffff 55%);
+      }
+      .logo {
+        width: 120px;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 12px 26px rgba(11, 61, 36, 0.16));
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 15px;
+        border-radius: 999px;
+        background: var(--mint-soft);
+        color: var(--green-700);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .badge svg {
+        width: 16px;
+        height: 16px;
+      }
+      h1 {
+        margin: 2px 0 0;
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--green-700);
+      }
+      p {
+        margin: 0;
+        max-width: 320px;
+        font-size: 15px;
+        line-height: 1.65;
+        color: var(--ink-soft);
+      }
+      .retry {
+        margin-top: 8px;
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 36px;
+        font-weight: 700;
+        font-size: 16px;
+        color: #fff;
+        text-decoration: none;
+        background: linear-gradient(180deg, var(--green-500), var(--green-600));
+        box-shadow: 0 10px 24px rgba(14, 158, 88, 0.35);
+      }
+      .retry:active {
+        transform: translateY(1px);
+      }
+      .hint {
+        font-size: 12px;
+        color: #7b8f84;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="logo" src="logo.png" alt="সেবা বাজার" />
+    <span class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 2l20 20" />
+        <path d="M8.5 16.4a5 5 0 0 1 7 0" />
+        <path d="M5 12.9a10 10 0 0 1 4.2-2.4" />
+        <path d="M14.8 10.5A10 10 0 0 1 19 12.9" />
+        <path d="M2 9.4a15 15 0 0 1 6.2-4" />
+        <path d="M15.8 5.4A15 15 0 0 1 22 9.4" />
+      </svg>
+      ইন্টারনেট সংযোগ নেই
+    </span>
+    <h1>আপনি অফলাইনে আছেন</h1>
+    <p>সেবা বাজার ব্যবহার করতে মোবাইলের ইন্টারনেট বা ওয়াই-ফাই চালু করুন, তারপর আবার চেষ্টা করুন।</p>
+    <a class="retry" id="retry" href="https://allsheba.com/">আবার চেষ্টা করুন</a>
+    <p class="hint">allsheba.com</p>
+    <script>
+      (function () {
+        var DEFAULT_URL = 'https://allsheba.com/';
+        var params = new URLSearchParams(window.location.search);
+        var retry = params.get('retry');
+        // Only allow retrying the site's own https URLs.
+        if (!retry || !/^https:\/\/([a-z0-9-]+\.)*allsheba\.com(\/|$)/i.test(retry)) {
+          retry = DEFAULT_URL;
+        }
+        var button = document.getElementById('retry');
+        // Coming back from a sub-page (e.g. a service) should retry that page;
+        // the home page is the fallback.
+        button.setAttribute('href', retry);
+
+        function goOnline() {
+          window.location.href = retry;
+        }
+        // Auto-retry as soon as the phone regains connectivity.
+        window.addEventListener('online', goOnline);
+      })();
+    </script>
+  </body>
+</html>

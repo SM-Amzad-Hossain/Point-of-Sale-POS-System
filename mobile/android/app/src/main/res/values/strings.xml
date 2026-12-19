@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">সেবা বাজার</string>
+    <string name="title_activity_main">সেবা বাজার</string>
+    <string name="package_name">com.allsheba.app</string>
+    <string name="custom_url_scheme">com.allsheba.app</string>
+    <string name="press_back_again">অ্যাপ থেকে বের হতে আবার চাপুন</string>
+    <string name="no_app_found">কোনো উপযুক্ত অ্যাপ পাওয়া যায়নি</string>
+</resources>

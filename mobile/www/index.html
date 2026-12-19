@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>সেবা বাজার</title>
+    <style>
+      :root {
+        --green-700: #0b6e3c;
+        --green-600: #0e9e58;
+        --green-500: #17a95b;
+        --orange: #f58634;
+        --ink: #122b1f;
+        --ink-soft: #4a5d52;
+        --mint-soft: #eaf6ef;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 32px 24px;
+        font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: var(--ink);
+        text-align: center;
+        background: linear-gradient(180deg, #f3fbf6 0%, #ffffff 55%);
+      }
+      .logo {
+        width: 132px;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 12px 26px rgba(11, 61, 36, 0.16));
+        animation: float 2.4s ease-in-out infinite;
+      }
+      .brand {
+        margin: 2px 0 0;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        color: var(--green-700);
+      }
+      .tagline {
+        margin: 0;
+        max-width: 300px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--ink-soft);
+      }
+      .spinner {
+        margin-top: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 3px solid var(--mint-soft);
+        border-top-color: var(--green-600);
+        border-right-color: var(--orange);
+        animation: spin 0.8s linear infinite;
+      }
+      .loading-text {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--green-600);
+      }
+      .retry {
+        display: none;
+        margin-top: 6px;
+        border: 0;
+        border-radius: 999px;
+        padding: 13px 34px;
+        font: inherit;
+        font-weight: 700;
+        font-size: 15px;
+        color: #fff;
+        text-decoration: none;
+        background: linear-gradient(180deg, var(--green-500), var(--green-600));
+        box-shadow: 0 10px 24px rgba(14, 158, 88, 0.35);
+      }
+      .retry.is-visible {
+        display: inline-block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .logo,
+        .spinner {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <img class="logo" src="logo.png" alt="সেবা বাজার" />
+    <h1 class="brand">সেবা বাজার</h1>
+    <p class="tagline">আপনার এলাকার দক্ষ সেবাদাতা এক জায়গায়</p>
+    <div class="spinner" role="status" aria-label="লোড হচ্ছে"></div>
+    <p class="loading-text">লোড হচ্ছে…</p>
+    <a class="retry" id="retry" href="https://allsheba.com/">আবার চেষ্টা করুন</a>
+    <script>
+      // Immediately hand over to the live site. location.replace() keeps the
+      // history clean so Android's back button never returns to this page.
+      (function () {
+        var target = 'https://allsheba.com/';
+        window.location.replace(target);
+        // If the site is slow to answer, the WebView keeps this page visible;
+        // offer a manual retry in case the automatic navigation was blocked.
+        window.setTimeout(function () {
+          var retry = document.getElementById('retry');
+          if (retry) retry.classList.add('is-visible');
+        }, 9000);
+      })();
+    </script>
+  </body>
+</html>
