@@ -5,6 +5,7 @@ import { useAuth } from './context/AuthProvider'
 import { can, type ModuleKey } from './lib/permissions'
 import { AccessDenied } from './pages/AccessDenied'
 import { Activity } from './pages/Activity'
+import { Appearance } from './pages/Appearance'
 import { BarcodeStudio } from './pages/BarcodeStudio'
 import { Branches } from './pages/Branches'
 import { Categories } from './pages/Categories'
@@ -134,6 +135,14 @@ export default function App() {
             }
           />
 
+          <Route
+            path="appearance"
+            element={
+              <RequireModule module="settings">
+                <Appearance />
+              </RequireModule>
+            }
+          />
           <Route
             path="settings"
             element={

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { applyAppearance, appearanceFromSettings } from '../lib/appearance'
 import { supabase } from '../lib/supabase'
 import type { AppSettings, Branch } from '../lib/types'
 import { useAuth } from './AuthProvider'
@@ -33,7 +34,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     ])
     if (settingsResult.error) console.error(settingsResult.error.message)
     if (branchesResult.error) console.error(branchesResult.error.message)
-    setSettings((settingsResult.data as AppSettings | null) ?? null)
+    const loaded = (settingsResult.data as AppSettings | null) ?? null
+    if (loaded) applyAppearance(appearanceFromSettings(loaded))
+    setSettings(loaded)
     setBranches((branchesResult.data as Branch[] | null) ?? [])
     setLoading(false)
   }, [])
@@ -71,6 +74,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       .select('*')
       .single()
     if (error) throw new Error(error.message)
+    applyAppearance(appearanceFromSettings(data as AppSettings))
     setSettings(data as AppSettings)
   }, [])
 

@@ -42,8 +42,8 @@ function MenuFlyout({
 }) {
   return (
     <div className="absolute left-full top-0 z-50 hidden pl-2 lg:group-hover/menu:block">
-      <div className="max-h-[75vh] w-60 overflow-y-auto rounded-xl border border-white/10 bg-ink-900 p-1.5 shadow-pop">
-        <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{menu.label}</p>
+      <div className="max-h-[75vh] w-60 overflow-y-auto rounded-xl border border-[#ffffff14] bg-ink-900 p-1.5 shadow-pop">
+        <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7d8ba1]">{menu.label}</p>
         {menu.items.map((item) => {
           const active = item.to === bestMatch
           return (
@@ -55,10 +55,10 @@ function MenuFlyout({
                 'flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors',
                 active
                   ? 'bg-brand-500/15 font-semibold text-brand-200'
-                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100',
+                  : 'text-[#93a1b5] hover:bg-[#ffffff0d] hover:text-[#eef2f8]',
               )}
             >
-              <item.icon className={cn('h-4 w-4 shrink-0', active ? 'text-brand-300' : 'text-slate-500')} />
+              <item.icon className={cn('h-4 w-4 shrink-0', active ? 'text-[var(--accent-soft)]' : 'text-[#7d8ba1]')} />
               <span className="truncate">{item.label}</span>
             </NavLink>
           )
@@ -113,7 +113,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
   const rowClasses = (active: boolean) =>
     cn(
       'relative flex cursor-pointer items-center rounded-lg text-[13px] font-medium transition-colors',
-      active ? 'bg-white/[0.07] text-white' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
+      active ? 'bg-[#ffffff12] text-[#f8fafc]' : 'text-[#93a1b5] hover:bg-[#ffffff0a] hover:text-[#eef2f8]',
     )
 
   return (
@@ -128,26 +128,26 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       />
       <aside
         className={cn(
-          'no-print fixed inset-y-0 left-0 z-50 flex flex-col bg-gradient-to-b from-ink-900 via-ink-900 to-ink-950 text-slate-300 transition-[width,transform] duration-200',
-          'border-r border-white/5',
+          'no-print fixed inset-y-0 left-0 z-50 flex flex-col bg-gradient-to-b from-ink-900 via-ink-900 to-ink-950 text-[#c3cddd] transition-[width,transform] duration-200',
+          'border-r border-[#ffffff0d]',
           collapsed ? 'w-[78px]' : 'w-[264px]',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         )}
       >
         <div className="flex h-16 items-center gap-3 px-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-700 text-sm font-black text-white shadow-lg shadow-brand-900/40">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-deep)] text-sm font-black text-[#f8fafc] shadow-lg shadow-brand-900/40">
             N
           </span>
           {!collapsed ? (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] font-bold tracking-tight text-white">Nexus POS</p>
-              <p className="truncate text-[11px] font-medium text-slate-500">Retail operations suite</p>
+              <p className="truncate text-[14px] font-bold tracking-tight text-[#f8fafc]">Nexus POS</p>
+              <p className="truncate text-[11px] font-medium text-[#7d8ba1]">Retail operations suite</p>
             </div>
           ) : null}
           <button
             type="button"
             onClick={onCloseMobile}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white lg:hidden"
+            className="rounded-lg p-1.5 text-[#93a1b5] hover:bg-[#ffffff0d] hover:text-[#ffffff] lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
@@ -175,10 +175,10 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                       className={cn(rowClasses(Boolean(activeChild)), 'w-full justify-center px-0 py-2')}
                     >
                       {activeChild ? (
-                        <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-400" />
+                        <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[var(--accent-soft)]" />
                       ) : null}
                       <group.icon
-                        className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-brand-300' : 'text-slate-500')}
+                        className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-[var(--accent-soft)]' : 'text-[#7d8ba1]')}
                       />
                     </button>
                     <MenuFlyout menu={group} bestMatch={bestMatch} onNavigate={onCloseMobile} />
@@ -198,10 +198,10 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                       {({ isActive }) => (
                         <>
                           {isActive ? (
-                            <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-400" />
+                            <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[var(--accent-soft)]" />
                           ) : null}
                           <item.icon
-                            className={cn('h-[18px] w-[18px] shrink-0', isActive ? 'text-brand-300' : 'text-slate-500')}
+                            className={cn('h-[18px] w-[18px] shrink-0', isActive ? 'text-[var(--accent-soft)]' : 'text-[#7d8ba1]')}
                           />
                           <span className="truncate">{item.label}</span>
                         </>
@@ -220,14 +220,14 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                     aria-controls={menuId(group.label)}
                     className={cn(
                       rowClasses(Boolean(activeChild)),
-                      'w-full gap-3 py-2 pl-2.5 pr-2 group-hover/menu:bg-white/[0.05]',
+                      'w-full gap-3 py-2 pl-2.5 pr-2 group-hover/menu:bg-[#ffffff0d]',
                     )}
                   >
                     {activeChild ? (
-                      <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-400" />
+                      <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[var(--accent-soft)]" />
                     ) : null}
                     <group.icon
-                      className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-brand-300' : 'text-slate-500')}
+                      className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-[var(--accent-soft)]' : 'text-[#7d8ba1]')}
                     />
                     <span className="flex-1 truncate text-left">{group.label}</span>
                   </button>
@@ -245,11 +245,11 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                                 'flex cursor-pointer items-center gap-2.5 rounded-lg py-1.5 pl-5 pr-2 text-[12.5px] leading-5 transition-colors',
                                 active
                                   ? 'bg-brand-500/10 font-semibold text-brand-200'
-                                  : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
+                                  : 'text-[#93a1b5] hover:bg-[#ffffff0a] hover:text-[#eef2f8]',
                               )}
                             >
                               <item.icon
-                                className={cn('h-3.5 w-3.5 shrink-0', active ? 'text-brand-300' : 'text-slate-500')}
+                                className={cn('h-3.5 w-3.5 shrink-0', active ? 'text-[var(--accent-soft)]' : 'text-[#7d8ba1]')}
                               />
                               <span className="truncate">{item.label}</span>
                             </NavLink>
@@ -266,12 +266,12 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           </ul>
         </nav>
 
-        <div className="border-t border-white/5 p-3">
+        <div className="border-t border-[#ffffff0d] p-3">
           <button
             type="button"
             onClick={onToggleCollapse}
             className={cn(
-              'flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-slate-500 transition hover:bg-white/5 hover:text-slate-200',
+              'flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#7d8ba1] transition hover:bg-[#ffffff0d] hover:text-[#dfe6f1]',
               collapsed && 'justify-center',
             )}
           >

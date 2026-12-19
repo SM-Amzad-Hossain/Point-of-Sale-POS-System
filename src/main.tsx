@@ -6,7 +6,11 @@ import { Toaster } from 'sonner'
 import App from './App'
 import { AuthProvider } from './context/AuthProvider'
 import { SettingsProvider } from './context/SettingsProvider'
+import { initAppearance } from './lib/appearance'
 import './index.css'
+import './styles/appearance.css'
+
+initAppearance()
 
 const queryClient = new QueryClient({
   defaultOptions: {

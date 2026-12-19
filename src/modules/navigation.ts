@@ -26,6 +26,7 @@ import {
   RotateCcw,
   TrendingDown,
   TrendingUp,
+  Palette,
   Settings2,
   ShieldCheck,
   ScrollText,
@@ -344,6 +345,13 @@ export const navigation: NavGroup[] = [
         icon: DatabaseBackup,
         module: 'settings',
         description: 'Snapshots, scheduled copies, CSV exports and website restore.',
+      },
+      {
+        label: 'Appearance',
+        to: '/appearance',
+        icon: Palette,
+        module: 'settings',
+        description: 'Theme, accent colour, density and receipt print format.',
       },
       {
         label: 'Business Settings',
