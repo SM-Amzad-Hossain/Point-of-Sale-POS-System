@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronRight, ChevronsLeft, ChevronsRight, X } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, X } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthProvider'
 import { can } from '../../lib/permissions'
@@ -72,14 +72,14 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
   const { role } = useAuth()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const [openMenus, setOpenMenus] = useState<string[]>([])
+  const [openMenu, setOpenMenu] = useState<string | null>(null)
 
   useEffect(() => {
     const under = allNavItems
       .filter((item) => isUnder(window.location.pathname, item.to))
       .sort((a, b) => b.to.length - a.to.length)[0]?.to
     const group = navigation.find((menu) => menu.items.some((item) => item.to === under))
-    if (group) setOpenMenus([group.label])
+    if (group) setOpenMenu(group.label)
   }, [])
 
   const bestMatch = useMemo(
@@ -103,15 +103,12 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
 
   useEffect(() => {
     if (!activeMenu) return
-    setOpenMenus((current) => (current.includes(activeMenu.label) ? current : [...current, activeMenu.label]))
+    setOpenMenu(activeMenu.label)
   }, [activeMenu])
 
-  const isOpen = (label: string) => openMenus.includes(label)
+  const isOpen = (label: string) => openMenu === label
 
-  const toggleMenu = (label: string) =>
-    setOpenMenus((current) =>
-      current.includes(label) ? current.filter((entry) => entry !== label) : [...current, label],
-    )
+  const toggleMenu = (label: string) => setOpenMenu((current) => (current === label ? null : label))
 
   const rowClasses = (active: boolean) =>
     cn(
@@ -233,12 +230,6 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                       className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-brand-300' : 'text-slate-500')}
                     />
                     <span className="flex-1 truncate text-left">{group.label}</span>
-                    <ChevronRight
-                      className={cn(
-                        'h-3.5 w-3.5 shrink-0 text-slate-600 transition-transform',
-                        open && 'rotate-90 text-slate-300',
-                      )}
-                    />
                   </button>
 
                   {open ? (
