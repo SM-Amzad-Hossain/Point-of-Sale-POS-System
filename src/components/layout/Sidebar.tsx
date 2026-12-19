@@ -32,6 +32,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [flyout, setFlyout] = useState<string | null>(null)
+  const [hoveredMenu, setHoveredMenu] = useState<string | null>(null)
   const [openMenus, setOpenMenus] = useState<string[]>([])
 
   useEffect(() => {
@@ -126,7 +127,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             {menus.map((group) => {
               const single = group.items.length === 1
               const activeChild = group.items.find((item) => item.to === bestMatch)
-              const open = isOpen(group.label)
+              const open = isOpen(group.label) || hoveredMenu === group.label
 
               if (collapsed) {
                 return (
@@ -207,7 +208,11 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
               }
 
               return (
-                <li key={group.label}>
+                <li
+                  key={group.label}
+                  onMouseEnter={() => setHoveredMenu(group.label)}
+                  onMouseLeave={() => setHoveredMenu((current) => (current === group.label ? null : current))}
+                >
                   <button
                     type="button"
                     onClick={() => toggleMenu(group.label)}
