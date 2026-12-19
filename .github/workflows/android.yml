@@ -98,6 +98,28 @@ jobs:
           cat dist/SHA256SUMS.txt
           { echo "## APK build"; echo '```'; cat /tmp/list.txt; ls -lh dist; cat dist/SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify APK
+        shell: bash
+        run: |
+          set -uo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          APK=dist/seba-bazar-v1.0.0-release.apk
+          {
+            echo "### APK verification"
+            echo '```'
+            echo "--- aapt badging ---"
+            "$BT/aapt" dump badging "$APK" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^application-label:|^application-icon-|^launchable-activity:|uses-permission:" || true
+            echo "--- apksigner verify ---"
+            "$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1 | head -30 || true
+            echo "--- contents ---"
+            unzip -l "$APK" | grep -E "assets/|classes.dex|ic_launcher|splash_icon" | head -40 || true
+            echo '```'
+          } > /tmp/verify.md
+          cat /tmp/verify.md >> "$GITHUB_STEP_SUMMARY"
+          summary=$(cat /tmp/verify.md | tr '\n' ' ' | cut -c1-6000)
+          echo "::warning title=APK verify::$summary"
+
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
