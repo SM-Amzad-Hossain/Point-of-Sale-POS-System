@@ -8,12 +8,15 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Message;
 import android.webkit.CookieManager;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -21,6 +24,7 @@ import androidx.core.splashscreen.SplashScreen;
 
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
 import com.getcapacitor.BridgeWebViewClient;
 
 import java.net.URISyntaxException;
@@ -73,11 +77,13 @@ public class MainActivity extends BridgeActivity {
         settings.setDomStorageEnabled(true);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
+        settings.setSupportMultipleWindows(true);
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(webView, true);
 
         bridge.setWebViewClient(new SiteWebViewClient(bridge));
+        webView.setWebChromeClient(new SiteWebChromeClient(bridge));
 
         getOnBackPressedDispatcher().addCallback(
             this,
@@ -208,6 +214,103 @@ public class MainActivity extends BridgeActivity {
             startActivity(intent);
         } catch (ActivityNotFoundException | URISyntaxException e) {
             Toast.makeText(this, R.string.no_app_found, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Handle a URL that wants a new window/tab (window.open, target="_blank"). */
+    private void openTargetUrl(Uri uri) {
+        if (uri == null || uri.getScheme() == null) {
+            return;
+        }
+        String scheme = uri.getScheme().toLowerCase(Locale.ROOT);
+        if (("http".equals(scheme) || "https".equals(scheme)) && isSiteHost(uri.getHost())) {
+            WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+            if (webView != null) {
+                webView.loadUrl(uri.toString());
+            }
+            return;
+        }
+        openExternally(uri);
+    }
+
+    /**
+     * Chrome client that keeps Capacitor's file-chooser / dialog support but
+     * resolves popups (window.open / target="_blank") into the same WebView or
+     * the matching external app, instead of silently dropping them.
+     */
+    private final class SiteWebChromeClient extends BridgeWebChromeClient {
+
+        SiteWebChromeClient(Bridge bridge) {
+            super(bridge);
+        }
+
+        @Override
+        public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+            // Fast path: a tapped link exposes its URL through the hit-test result.
+            WebView.HitTestResult hit = view.getHitTestResult();
+            if (hit != null) {
+                String extra = hit.getExtra();
+                if (extra != null && !extra.isEmpty()) {
+                    openTargetUrl(Uri.parse(extra));
+                    return true;
+                }
+            }
+
+            // Otherwise (window.open / target="_blank" from script) use a hidden
+            // WebView just long enough to learn the target URL, then hand it off.
+            final WebView probe = new WebView(MainActivity.this);
+            probe.getSettings().setJavaScriptEnabled(true);
+            final boolean[] handled = { false };
+            final Runnable cleanup = () -> probe.post(probe::destroy);
+            final java.util.function.Consumer<Uri> handle = target -> {
+                if (handled[0]) {
+                    return;
+                }
+                handled[0] = true;
+                openTargetUrl(target);
+                probe.postDelayed(cleanup, 50);
+            };
+            probe.setWebViewClient(
+                new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        handle.accept(request.getUrl());
+                        return true;
+                    }
+
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                        handle.accept(Uri.parse(url));
+                        return true;
+                    }
+
+                    @Override
+                    public void onPageStarted(WebView v, String url, android.graphics.Bitmap favicon) {
+                        super.onPageStarted(v, url, favicon);
+                        if (url != null && !url.isEmpty() && !url.startsWith("about:")) {
+                            handle.accept(Uri.parse(url));
+                        }
+                    }
+                }
+            );
+            // Safety net: never leave the hidden WebView alive if nothing loads.
+            probe.postDelayed(
+                () -> {
+                    if (!handled[0]) {
+                        handled[0] = true;
+                        String pending = probe.getUrl();
+                        if (pending != null && !pending.startsWith("about:")) {
+                            openTargetUrl(Uri.parse(pending));
+                        }
+                    }
+                    cleanup.run();
+                },
+                1500
+            );
+            WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+            transport.setWebView(probe);
+            resultMsg.sendToTarget();
+            return true;
         }
     }
 
