@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthProvider'
 import { can } from '../../lib/permissions'
 import type { UserRole } from '../../lib/types'
 import { cn } from '../../lib/utils'
-import { allNavItems, navigation } from '../../modules/navigation'
+import { allNavItems, navigation, type NavGroup } from '../../modules/navigation'
 
 interface SidebarProps {
   collapsed: boolean
@@ -13,6 +13,8 @@ interface SidebarProps {
   mobileOpen: boolean
   onCloseMobile: () => void
 }
+
+type Menu = NavGroup
 
 const DEFAULT_ORDER = navigation.map((group) => group.label)
 
@@ -26,12 +28,50 @@ const roleOrder: Record<UserRole, string[]> = {
 }
 
 const isUnder = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`)
+const menuId = (label: string) => `menu-${label.replace(/\s+/g, '-').toLowerCase()}`
+
+/** The side panel WordPress shows when you hover a menu: it sits over the page, never pushes. */
+function MenuFlyout({
+  menu,
+  bestMatch,
+  onNavigate,
+}: {
+  menu: Menu
+  bestMatch?: string
+  onNavigate: () => void
+}) {
+  return (
+    <div className="absolute left-full top-0 z-50 hidden pl-2 lg:group-hover/menu:block">
+      <div className="max-h-[75vh] w-60 overflow-y-auto rounded-xl border border-white/10 bg-ink-900 p-1.5 shadow-pop">
+        <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{menu.label}</p>
+        {menu.items.map((item) => {
+          const active = item.to === bestMatch
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors',
+                active
+                  ? 'bg-brand-500/15 font-semibold text-brand-200'
+                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100',
+              )}
+            >
+              <item.icon className={cn('h-4 w-4 shrink-0', active ? 'text-brand-300' : 'text-slate-500')} />
+              <span className="truncate">{item.label}</span>
+            </NavLink>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }: SidebarProps) {
   const { role } = useAuth()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const [flyout, setFlyout] = useState<string | null>(null)
   const [openMenus, setOpenMenus] = useState<string[]>([])
 
   useEffect(() => {
@@ -42,13 +82,15 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
     if (group) setOpenMenus([group.label])
   }, [])
 
-  const bestMatch = useMemo(() => {
-    return allNavItems
-      .filter((item) => isUnder(pathname, item.to))
-      .sort((a, b) => b.to.length - a.to.length)[0]?.to
-  }, [pathname])
+  const bestMatch = useMemo(
+    () =>
+      allNavItems
+        .filter((item) => isUnder(pathname, item.to))
+        .sort((a, b) => b.to.length - a.to.length)[0]?.to,
+    [pathname],
+  )
 
-  const menus = useMemo(() => {
+  const menus = useMemo<Menu[]>(() => {
     const order = role ? roleOrder[role] : DEFAULT_ORDER
     const rank = new Map(order.map((label, index) => [label, index]))
     return navigation
@@ -66,15 +108,14 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
 
   const isOpen = (label: string) => openMenus.includes(label)
 
-  const toggleMenu = (label: string) => {
+  const toggleMenu = (label: string) =>
     setOpenMenus((current) =>
       current.includes(label) ? current.filter((entry) => entry !== label) : [...current, label],
     )
-  }
 
   const rowClasses = (active: boolean) =>
     cn(
-      'group relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors',
+      'relative flex items-center rounded-lg text-[13px] font-medium transition-colors',
       active ? 'bg-white/[0.07] text-white' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
     )
 
@@ -116,12 +157,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           </button>
         </div>
 
-        <nav
-          className={cn(
-            'flex-1 px-3 pb-6 pt-1',
-            collapsed ? 'overflow-visible' : 'overflow-y-auto',
-          )}
-        >
+        <nav className="flex-1 overflow-y-auto px-3 pb-6 pt-1 lg:overflow-visible">
           <ul className="space-y-0.5">
             {menus.map((group) => {
               const single = group.items.length === 1
@@ -130,12 +166,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
 
               if (collapsed) {
                 return (
-                  <li
-                    key={group.label}
-                    className="relative"
-                    onMouseEnter={() => setFlyout(group.label)}
-                    onMouseLeave={() => setFlyout(null)}
-                  >
+                  <li key={group.label} className="group/menu relative">
                     <button
                       type="button"
                       onClick={() => {
@@ -144,7 +175,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                       }}
                       title={group.label}
                       aria-label={group.label}
-                      className={cn(rowClasses(Boolean(activeChild)), 'justify-center px-0')}
+                      className={cn(rowClasses(Boolean(activeChild)), 'w-full justify-center px-0 py-2')}
                     >
                       {activeChild ? (
                         <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-400" />
@@ -153,30 +184,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                         className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-brand-300' : 'text-slate-500')}
                       />
                     </button>
-
-                    {flyout === group.label ? (
-                      <div className="absolute left-full top-0 z-50 ml-2 w-56 rounded-xl border border-white/10 bg-ink-900 p-1.5 shadow-pop">
-                        <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                          {group.label}
-                        </p>
-                        {group.items.map((item) => (
-                          <NavLink
-                            key={item.to}
-                            to={item.to}
-                            onClick={onCloseMobile}
-                            className={cn(
-                              'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] transition-colors',
-                              item.to === bestMatch
-                                ? 'bg-white/[0.08] text-white'
-                                : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
-                            )}
-                          >
-                            <item.icon className="h-4 w-4 shrink-0 opacity-70" />
-                            {item.label}
-                          </NavLink>
-                        ))}
-                      </div>
-                    ) : null}
+                    <MenuFlyout menu={group} bestMatch={bestMatch} onNavigate={onCloseMobile} />
                   </li>
                 )
               }
@@ -188,7 +196,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                     <NavLink
                       to={item.to}
                       onClick={onCloseMobile}
-                      className={({ isActive }) => rowClasses(isActive)}
+                      className={({ isActive }) => cn(rowClasses(isActive), 'w-full gap-3 py-2 pl-2.5 pr-2')}
                     >
                       {({ isActive }) => (
                         <>
@@ -207,12 +215,9 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
               }
 
               return (
-                <li key={group.label} className="group/menu">
+                <li key={group.label} className="group/menu relative">
                   <div
-                    className={cn(
-                      'relative flex items-center rounded-lg transition-colors',
-                      activeChild ? 'bg-white/[0.07] text-white' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
-                    )}
+                    className={cn(rowClasses(Boolean(activeChild)), 'group-hover/menu:bg-white/[0.05]')}
                   >
                     {activeChild && !open ? (
                       <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-400" />
@@ -220,58 +225,55 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                     <NavLink
                       to={group.items[0].to}
                       onClick={onCloseMobile}
-                      className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-2.5 text-[13px] font-medium"
+                      className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-2.5"
                     >
                       <group.icon
                         className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-brand-300' : 'text-slate-500')}
                       />
                       <span className="truncate">{group.label}</span>
                     </NavLink>
+
+                    {/* touch / small screens: tap the caret to expand inline */}
                     <button
                       type="button"
                       onClick={() => toggleMenu(group.label)}
                       aria-expanded={open}
-                      aria-controls={`menu-${group.label.replace(/\s+/g, '-').toLowerCase()}`}
+                      aria-controls={menuId(group.label)}
                       aria-label={`${open ? 'Collapse' : 'Expand'} ${group.label}`}
-                      className="mr-1 shrink-0 rounded-md p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-slate-200"
+                      className="mr-1 shrink-0 rounded-md p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-slate-200 lg:hidden"
                     >
-                      <ChevronRight
-                        className={cn(
-                          'h-3.5 w-3.5 transition',
-                          'group-hover/menu:rotate-90 group-hover/menu:text-slate-300',
-                          open && 'rotate-90 text-slate-300',
-                        )}
-                      />
+                      <ChevronRight className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-90')} />
                     </button>
+
+                    {/* large screens: a quiet chevron hint; the menu itself opens on hover to the side */}
+                    <ChevronRight className="mr-2 hidden h-3.5 w-3.5 shrink-0 text-slate-600 lg:block" />
                   </div>
 
-                  <ul
-                    id={`menu-${group.label.replace(/\s+/g, '-').toLowerCase()}`}
-                    className={cn(
-                      'mt-0.5 space-y-0.5 pb-1 pl-3',
-                      open ? 'block' : 'hidden group-hover/menu:block',
-                    )}
-                  >
-                    {group.items.map((item) => {
-                      const active = item.to === bestMatch
-                      return (
-                        <li key={item.to}>
-                          <NavLink
-                            to={item.to}
-                            onClick={onCloseMobile}
-                            className={cn(
-                              'relative block rounded-lg py-1.5 pl-6 pr-2 text-[12.5px] leading-5 transition-colors',
-                              active
-                                ? 'bg-brand-500/10 font-semibold text-brand-200 before:absolute before:left-2 before:top-1/2 before:h-1 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-brand-400'
-                                : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
-                            )}
-                          >
-                            {item.label}
-                          </NavLink>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                  {open ? (
+                    <ul id={menuId(group.label)} className="mt-0.5 space-y-0.5 pb-1 pl-3 lg:hidden">
+                      {group.items.map((item) => {
+                        const active = item.to === bestMatch
+                        return (
+                          <li key={item.to}>
+                            <NavLink
+                              to={item.to}
+                              onClick={onCloseMobile}
+                              className={cn(
+                                'relative block rounded-lg py-1.5 pl-6 pr-2 text-[12.5px] leading-5 transition-colors',
+                                active
+                                  ? 'bg-brand-500/10 font-semibold text-brand-200 before:absolute before:left-2 before:top-1/2 before:h-1 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-brand-400'
+                                  : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
+                              )}
+                            >
+                              {item.label}
+                            </NavLink>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ) : null}
+
+                  <MenuFlyout menu={group} bestMatch={bestMatch} onNavigate={onCloseMobile} />
                 </li>
               )
             })}
