@@ -2,7 +2,6 @@ import {
   Activity,
   Archive,
   ArrowLeftRight,
-  BadgeDollarSign,
   Banknote,
   Boxes,
   Barcode,
@@ -13,7 +12,6 @@ import {
   CreditCard,
   FileBarChart,
   FileSpreadsheet,
-  Gauge,
   Globe2,
   DatabaseBackup,
   Inbox,
@@ -37,7 +35,6 @@ import {
   Truck,
   Users,
   UsersRound,
-  Warehouse,
   type LucideIcon,
 } from 'lucide-react'
 import type { ModuleKey } from '../lib/permissions'
@@ -47,8 +44,6 @@ export interface NavItem {
   to: string
   icon: LucideIcon
   module: ModuleKey
-  phase: number
-  status: 'live' | 'soon'
   description: string
 }
 
@@ -66,8 +61,6 @@ export const navigation: NavGroup[] = [
         to: '/dashboard',
         icon: LayoutDashboard,
         module: 'dashboard',
-        phase: 1,
-        status: 'live',
         description: 'Business pulse, setup progress and recent team activity.',
       },
     ],
@@ -80,8 +73,6 @@ export const navigation: NavGroup[] = [
         to: '/pos',
         icon: ShoppingCart,
         module: 'pos',
-        phase: 4,
-        status: 'live',
         description: 'Full-screen counter with barcode scanning, hold bills and instant payment.',
       },
       {
@@ -89,8 +80,6 @@ export const navigation: NavGroup[] = [
         to: '/sales',
         icon: Receipt,
         module: 'sales',
-        phase: 4,
-        status: 'live',
         description: 'Every invoice, payment status and due balance in one ledger.',
       },
       {
@@ -98,8 +87,6 @@ export const navigation: NavGroup[] = [
         to: '/sales/returns',
         icon: RotateCcw,
         module: 'sales',
-        phase: 4,
-        status: 'live',
         description: 'Exchange, wastage exchange, refunds and product returns.',
       },
       {
@@ -107,8 +94,6 @@ export const navigation: NavGroup[] = [
         to: '/sales/collections',
         icon: HandCoins,
         module: 'sales',
-        phase: 4,
-        status: 'live',
         description: 'Collect customer dues and record advance deposits.',
       },
     ],
@@ -121,8 +106,6 @@ export const navigation: NavGroup[] = [
         to: '/products',
         icon: Package,
         module: 'catalog',
-        phase: 2,
-        status: 'live',
         description: 'Product master with cost, price, tax, variants and reorder levels.',
       },
       {
@@ -130,8 +113,6 @@ export const navigation: NavGroup[] = [
         to: '/categories',
         icon: Tags,
         module: 'catalog',
-        phase: 2,
-        status: 'live',
         description: 'Group products, define units of measure and brands.',
       },
       {
@@ -139,8 +120,6 @@ export const navigation: NavGroup[] = [
         to: '/barcode',
         icon: Barcode,
         module: 'catalog',
-        phase: 2,
-        status: 'live',
         description: 'Generate and assign barcodes, print labels in bulk.',
       },
     ],
@@ -153,8 +132,6 @@ export const navigation: NavGroup[] = [
         to: '/purchases',
         icon: ClipboardList,
         module: 'purchases',
-        phase: 3,
-        status: 'live',
         description: 'Supplier-wise purchase vouchers with receiving and dues tracking.',
       },
       {
@@ -162,8 +139,6 @@ export const navigation: NavGroup[] = [
         to: '/purchases/payments',
         icon: CreditCard,
         module: 'purchases',
-        phase: 3,
-        status: 'live',
         description: 'Settle supplier dues or record advance payments.',
       },
       {
@@ -171,8 +146,6 @@ export const navigation: NavGroup[] = [
         to: '/purchases/returns',
         icon: ArrowLeftRight,
         module: 'purchases',
-        phase: 3,
-        status: 'live',
         description: 'Return damaged or excess goods and adjust supplier balance.',
       },
     ],
@@ -185,8 +158,6 @@ export const navigation: NavGroup[] = [
         to: '/inventory',
         icon: Boxes,
         module: 'inventory',
-        phase: 3,
-        status: 'live',
         description: 'Branch-wise stock on hand, valuation and movement.',
       },
       {
@@ -194,8 +165,6 @@ export const navigation: NavGroup[] = [
         to: '/inventory/transfers',
         icon: Truck,
         module: 'inventory',
-        phase: 3,
-        status: 'live',
         description: 'Move stock between outlets and the central warehouse.',
       },
       {
@@ -203,8 +172,6 @@ export const navigation: NavGroup[] = [
         to: '/inventory/damages',
         icon: Archive,
         module: 'inventory',
-        phase: 3,
-        status: 'live',
         description: 'Write off damaged goods with reason and approval trail.',
       },
       {
@@ -212,8 +179,6 @@ export const navigation: NavGroup[] = [
         to: '/inventory/counts',
         icon: PackageSearch,
         module: 'inventory',
-        phase: 3,
-        status: 'live',
         description: 'Physical counts with variance review and adjustments.',
       },
     ],
@@ -226,8 +191,6 @@ export const navigation: NavGroup[] = [
         to: '/customers',
         icon: UsersRound,
         module: 'customers',
-        phase: 2,
-        status: 'live',
         description: 'Customer profiles, credit limits, dues and purchase history.',
       },
       {
@@ -235,8 +198,6 @@ export const navigation: NavGroup[] = [
         to: '/suppliers',
         icon: Store,
         module: 'suppliers',
-        phase: 2,
-        status: 'live',
         description: 'Supplier directory with payables and supply history.',
       },
       {
@@ -244,8 +205,6 @@ export const navigation: NavGroup[] = [
         to: '/team',
         icon: Users,
         module: 'team',
-        phase: 1,
-        status: 'live',
         description: 'Staff accounts, roles, branch assignment and access control.',
       },
       {
@@ -253,8 +212,6 @@ export const navigation: NavGroup[] = [
         to: '/branches',
         icon: Building2,
         module: 'settings',
-        phase: 1,
-        status: 'live',
         description: 'Outlets and warehouses with their own stock and registers.',
       },
     ],
@@ -267,8 +224,6 @@ export const navigation: NavGroup[] = [
         to: '/accounts',
         icon: LayoutGrid,
         module: 'accounts',
-        phase: 5,
-        status: 'live',
         description: 'Assets, liabilities, equity, income and expense heads with live balances.',
       },
       {
@@ -276,8 +231,6 @@ export const navigation: NavGroup[] = [
         to: '/accounts/journal',
         icon: FileSpreadsheet,
         module: 'accounts',
-        phase: 5,
-        status: 'live',
         description: 'Double-entry journal, contra and adjustment vouchers.',
       },
       {
@@ -285,8 +238,6 @@ export const navigation: NavGroup[] = [
         to: '/accounts/expenses',
         icon: TrendingDown,
         module: 'accounts',
-        phase: 5,
-        status: 'live',
         description: 'Rent, salaries, utilities and running costs posted to the ledger.',
       },
       {
@@ -294,8 +245,6 @@ export const navigation: NavGroup[] = [
         to: '/accounts/income',
         icon: TrendingUp,
         module: 'accounts',
-        phase: 5,
-        status: 'live',
         description: 'Non-sales income such as rent received, scrap and commission.',
       },
       {
@@ -303,8 +252,6 @@ export const navigation: NavGroup[] = [
         to: '/accounts/banks',
         icon: Banknote,
         module: 'accounts',
-        phase: 5,
-        status: 'live',
         description: 'Cash drawers and bank accounts with transfers and running balances.',
       },
       {
@@ -312,8 +259,6 @@ export const navigation: NavGroup[] = [
         to: '/accounts/reports',
         icon: PieChart,
         module: 'accounts',
-        phase: 5,
-        status: 'live',
         description: 'Trial balance, income statement, balance sheet, ledger and ageing.',
       },
     ],
@@ -326,8 +271,6 @@ export const navigation: NavGroup[] = [
         to: '/reports',
         icon: FileBarChart,
         module: 'reports',
-        phase: 6,
-        status: 'live',
         description: 'Daily takings, payment mix, cashier and product performance, VAT position.',
       },
       {
@@ -335,8 +278,6 @@ export const navigation: NavGroup[] = [
         to: '/reports/purchases',
         icon: Truck,
         module: 'reports',
-        phase: 6,
-        status: 'live',
         description: 'Supplier-wise purchases, input VAT, returns and payments.',
       },
       {
@@ -344,8 +285,6 @@ export const navigation: NavGroup[] = [
         to: '/reports/stock',
         icon: Boxes,
         module: 'reports',
-        phase: 6,
-        status: 'live',
         description: 'Valuation, low stock, movement by type and slow movers.',
       },
       {
@@ -353,8 +292,6 @@ export const navigation: NavGroup[] = [
         to: '/reports/cash',
         icon: Banknote,
         module: 'reports',
-        phase: 6,
-        status: 'live',
         description: 'Drawer and bank movements, shift reconciliation, expenses paid.',
       },
       {
@@ -362,8 +299,6 @@ export const navigation: NavGroup[] = [
         to: '/reports/statements',
         icon: ScrollText,
         module: 'reports',
-        phase: 6,
-        status: 'live',
         description: 'Running customer and supplier statements with opening and closing.',
       },
     ],
@@ -376,8 +311,6 @@ export const navigation: NavGroup[] = [
         to: '/website',
         icon: Globe2,
         module: 'website',
-        phase: 7,
-        status: 'live',
         description: 'Publish notices, events, gallery photos and public team profiles.',
       },
       {
@@ -385,8 +318,6 @@ export const navigation: NavGroup[] = [
         to: '/website/messages',
         icon: Inbox,
         module: 'website',
-        phase: 7,
-        status: 'live',
         description: 'Messages sent from the public contact form, with reply tracking.',
       },
       {
@@ -394,8 +325,6 @@ export const navigation: NavGroup[] = [
         to: '/website/notifications',
         icon: BellRing,
         module: 'website',
-        phase: 7,
-        status: 'live',
         description: 'Due reminders, receipts and low stock alerts, written and sent in one place.',
       },
       {
@@ -403,8 +332,6 @@ export const navigation: NavGroup[] = [
         to: '/site',
         icon: ExternalLink,
         module: 'website',
-        phase: 7,
-        status: 'live',
         description: 'The customer-facing site: noticeboard, events, gallery, team and contact.',
       },
     ],
@@ -417,8 +344,6 @@ export const navigation: NavGroup[] = [
         to: '/backup',
         icon: DatabaseBackup,
         module: 'settings',
-        phase: 7,
-        status: 'live',
         description: 'Snapshots, scheduled copies, CSV exports and website restore.',
       },
       {
@@ -426,8 +351,6 @@ export const navigation: NavGroup[] = [
         to: '/settings',
         icon: Settings2,
         module: 'settings',
-        phase: 1,
-        status: 'live',
         description: 'Business identity, currency, tax and document numbering.',
       },
       {
@@ -435,8 +358,6 @@ export const navigation: NavGroup[] = [
         to: '/activity',
         icon: Activity,
         module: 'activity',
-        phase: 1,
-        status: 'live',
         description: 'Who changed what, and when — the audit trail.',
       },
       {
@@ -444,8 +365,6 @@ export const navigation: NavGroup[] = [
         to: '/profile',
         icon: ShieldCheck,
         module: 'profile',
-        phase: 1,
-        status: 'live',
         description: 'Your details, password and session security.',
       },
     ],
@@ -453,48 +372,3 @@ export const navigation: NavGroup[] = [
 ]
 
 export const allNavItems = navigation.flatMap((group) => group.items)
-
-export const phases = [
-  {
-    number: 1,
-    title: 'Foundation & access control',
-    summary: 'Auth, roles, branches, business settings, audit trail and the app shell.',
-    icon: Gauge,
-  },
-  {
-    number: 2,
-    title: 'Catalogue & partners',
-    summary: 'Products, categories, units, barcodes, customers and suppliers.',
-    icon: Package,
-  },
-  {
-    number: 3,
-    title: 'Purchasing & inventory',
-    summary: 'Purchase vouchers, receiving, transfers, damages and stock valuation.',
-    icon: Warehouse,
-  },
-  {
-    number: 4,
-    title: 'Sales & POS terminal',
-    summary: 'Barcode counter, invoicing, dues, advances and returns.',
-    icon: BadgeDollarSign,
-  },
-  {
-    number: 5,
-    title: 'Accounts & finance',
-    summary: 'Chart of accounts, journals, expenses, banks and financial statements.',
-    icon: Coins,
-  },
-  {
-    number: 6,
-    title: 'Reports & statements',
-    summary: 'Daily sales, stock, purchase and cash reports with export and scheduling.',
-    icon: FileBarChart,
-  },
-  {
-    number: 7,
-    title: 'Public website & messaging',
-    summary: 'Noticeboard, events, gallery, employee profiles, contact and notifications.',
-    icon: Globe2,
-  },
-]

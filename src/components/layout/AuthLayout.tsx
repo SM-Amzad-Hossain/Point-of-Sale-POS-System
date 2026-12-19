@@ -1,7 +1,6 @@
 import { BarChart3, Barcode, Boxes, CheckCircle2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { phases } from '../../modules/navigation'
 
 export function AuthLayout({
   title,
@@ -68,16 +67,6 @@ export function AuthLayout({
           </ul>
         </div>
 
-        <div className="relative mt-10 grid grid-cols-2 gap-2 border-t border-white/10 pt-6">
-          {phases.slice(0, 4).map((phase) => (
-            <div key={phase.number} className="flex items-center gap-2 text-[11px] text-slate-400">
-              <CheckCircle2
-                className={phase.number <= 2 ? 'h-3.5 w-3.5 text-brand-400' : 'h-3.5 w-3.5 text-slate-600'}
-              />
-              Phase {phase.number} · {phase.title.split(' & ')[0]}
-            </div>
-          ))}
-        </div>
       </aside>
 
       <main className="flex flex-1 flex-col">
@@ -88,9 +77,6 @@ export function AuthLayout({
             </span>
             <span className="text-sm font-bold tracking-tight text-slate-900">Nexus POS</span>
           </Link>
-          <span className="ml-auto rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-200">
-            Phases 1–2 live
-          </span>
         </div>
 
         <div className="flex flex-1 items-center justify-center px-6 py-8 lg:px-10">

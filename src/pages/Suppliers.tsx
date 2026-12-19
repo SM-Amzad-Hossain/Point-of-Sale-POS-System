@@ -151,7 +151,7 @@ export function Suppliers() {
 
   const stats = [
     { label: 'Suppliers', value: String(suppliers.length), hint: `${suppliers.filter((s) => s.is_active).length} active`, icon: Truck },
-    { label: 'Accounts with dues', value: String(withDue), hint: 'Require payment in Phase 3', icon: HandCoins },
+    { label: 'Accounts with dues', value: String(withDue), hint: 'Awaiting payment', icon: HandCoins },
     { label: 'Opening payable', value: currency(payable, { compact: true }), hint: 'Brought forward balance', icon: UserRound },
   ]
 
@@ -159,7 +159,7 @@ export function Suppliers() {
     <div>
       <PageHeader
         title="Suppliers"
-        description="Vendor directory with opening payables. Purchase vouchers, dues and advances land in Phase 3."
+        description="Vendor directory with opening payables, and the running balance each supplier is owed."
         actions={
           canManage ? (
             <Button onClick={openCreate} leftIcon={<Plus className="h-4 w-4" />}>

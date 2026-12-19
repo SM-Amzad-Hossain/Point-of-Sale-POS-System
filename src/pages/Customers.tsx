@@ -172,7 +172,7 @@ export function Customers() {
     <div>
       <PageHeader
         title="Customers"
-        description="Profiles, credit limits and opening dues. Phase 4 will run invoices, advance payments and collections against these records."
+        description="Profiles, credit limits and opening dues — every invoice, advance and collection runs against these records."
         actions={
           canManage ? (
             <Button onClick={openCreate} leftIcon={<Plus className="h-4 w-4" />}>
@@ -343,7 +343,7 @@ export function Customers() {
         onClose={() => setModalOpen(false)}
         size="lg"
         title={editing ? 'Edit customer' : 'New customer'}
-        description="Credit limits and opening dues carry into sales invoices in Phase 4."
+        description="Credit limits and opening dues carry into sales invoices and collections."
         footer={
           <>
             <Button variant="secondary" onClick={() => setModalOpen(false)}>

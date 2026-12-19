@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageHeader } from '../components/layout/PageHeader'
-import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card'
 import { Input } from '../components/ui/Input'
@@ -184,7 +183,6 @@ export function SettingsBusiness() {
                 </CardTitle>
                 <CardDescription>Shown on receipts, invoices and the public website.</CardDescription>
               </div>
-              <Badge tone="brand">Phase 1</Badge>
             </CardHeader>
             <CardContent className="grid gap-4 pt-4 sm:grid-cols-2">
               <Input
@@ -396,8 +394,8 @@ export function SettingsBusiness() {
             </CardHeader>
             <CardContent className="pt-2">
               <p className="text-[12.5px] leading-relaxed text-slate-500">
-                Every sale, purchase and stock movement is tied to a branch. Set up your outlets before Phase 2 so
-                products can be stocked per location.
+                Every sale, purchase and stock movement is tied to a branch. Set up your outlets and warehouses first
+                so products can be stocked per location.
               </p>
               <Link
                 to="/branches"

@@ -265,7 +265,7 @@ export function Categories() {
               {categories.length} categories · {activeCategories} active · {totalProducts} products classified
             </p>
             <Badge tone="slate">
-              <Layers className="h-3 w-3" /> Phase 2
+              <Layers className="h-3 w-3" /> Categories
             </Badge>
           </div>
           {categories.length === 0 ? (
@@ -331,7 +331,7 @@ export function Categories() {
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <p className="text-[12.5px] text-slate-500">{brands.length} brands in the catalogue</p>
             <Badge tone="slate">
-              <Shapes className="h-3 w-3" /> Phase 2
+              <Shapes className="h-3 w-3" /> Brands
             </Badge>
           </div>
           {brands.length === 0 ? (
@@ -391,7 +391,7 @@ export function Categories() {
               {units.length} units · decimals allowed where quantities can be fractional
             </p>
             <Badge tone="slate">
-              <Ruler className="h-3 w-3" /> Phase 2
+              <Ruler className="h-3 w-3" /> Units
             </Badge>
           </div>
           <div className="overflow-x-auto">

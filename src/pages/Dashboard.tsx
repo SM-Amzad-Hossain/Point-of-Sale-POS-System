@@ -16,7 +16,6 @@ import {
   Gauge,
   Banknote,
   HandCoins,
-  Lock,
   MapPin,
   Package,
   FileBarChart,
@@ -30,7 +29,6 @@ import {
   ShieldCheck,
   ScrollText,
   ShoppingCart,
-  Sparkles,
   Store,
   Tags,
   Truck,
@@ -52,7 +50,6 @@ import { useSettings } from '../context/SettingsProvider'
 import { supabase } from '../lib/supabase'
 import type { AuditLog, Customer, Product, Profile, StockOnHand, SupplierBalance } from '../lib/types'
 import { cn, formatDate, greeting, percent, roleMeta, timeAgo } from '../lib/utils'
-import { allNavItems, phases } from '../modules/navigation'
 
 const activityLabels: Record<string, string> = {
   'settings.updated': 'updated business settings',
@@ -227,69 +224,60 @@ export function Dashboard() {
   const payable = supplierBalances.reduce((sum, entry) => sum + Math.max(0, Number(entry.balance)), 0)
   const suppliersWithDues = supplierBalances.filter((entry) => Number(entry.balance) > 0).length
 
-  const checklist: { title: string; description: string; done: boolean; to: string; phase: number; locked?: boolean }[] = [
+  const checklist: { title: string; description: string; done: boolean; to: string }[] = [
     {
       title: 'Complete the business profile',
       description: 'Trading name, address and contact details appear on every receipt.',
       done: Boolean(settings?.business_name && settings?.phone && settings?.address),
       to: '/settings',
-      phase: 1,
     },
     {
       title: 'Set up your branch network',
       description: 'Outlets and warehouses each keep their own stock and registers.',
       done: branches.length > 0,
       to: '/branches',
-      phase: 1,
     },
     {
       title: 'Invite the rest of the team',
       description: 'Give cashiers, storekeepers and accountants their own login.',
       done: team.length > 1,
       to: '/team',
-      phase: 1,
     },
     {
       title: 'Build the product catalogue',
       description: 'Products, categories, units and barcodes ready for the counter.',
       done: catalog.products > 0,
       to: '/products',
-      phase: 2,
     },
     {
       title: 'Register your customers',
       description: 'Account customers, credit limits and opening dues.',
       done: customers.length > 0,
       to: '/customers',
-      phase: 2,
     },
     {
       title: 'Load opening stock',
       description: 'Receive opening quantities per branch and set reorder levels.',
       done: inventory.units > 0,
       to: '/inventory',
-      phase: 3,
     },
     {
       title: 'Ring up the first sale',
       description: 'Open the POS terminal, scan a barcode and take payment.',
       done: salesSnapshot.totalCount > 0,
       to: '/pos',
-      phase: 4,
     },
     {
       title: 'Reconcile a cash shift',
       description: 'Open a shift, trade, then close it against the counted drawer.',
       done: salesSnapshot.closedShifts > 0,
       to: '/sales',
-      phase: 4,
     },
     {
       title: 'Review the finance ledger',
       description: 'Every invoice, purchase and payment already posts a balanced double entry.',
       done: ledgerSnapshot.entries > 0,
       to: '/accounts/reports',
-      phase: 5,
     },
   ]
 
@@ -327,13 +315,7 @@ export function Dashboard() {
     },
   ]
 
-  const livePhases = phases.filter((phase) => {
-    const items = allNavItems.filter((item) => item.phase === phase.number)
-    return items.length > 0 && items.every((item) => item.status === 'live')
-  })
-  const nextPhase = phases.find((phase) => !livePhases.includes(phase))
-
-  const phaseSevenLinks = [
+  const shortcuts = [
     { label: 'Website content', to: '/website', icon: Globe2, meta: 'Notices, events, gallery, team' },
     { label: 'Contact inbox', to: '/website/messages', icon: Inbox, meta: 'Messages from the public form' },
     { label: 'Notifications', to: '/website/notifications', icon: BellRing, meta: 'Due reminders and stock alerts' },
@@ -370,10 +352,6 @@ export function Dashboard() {
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11.5px] font-medium text-slate-300 ring-1 ring-inset ring-white/10">
                 <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
                 {roleInfo.label}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-400/15 px-2.5 py-1 text-[11.5px] font-semibold text-brand-200 ring-1 ring-inset ring-brand-400/30">
-                <Sparkles className="h-3.5 w-3.5" />
-                Phase {livePhases.length} of {phases.length}
               </span>
             </div>
           </div>
@@ -437,29 +415,23 @@ export function Dashboard() {
                 <Link
                   key={item.title}
                   to={item.to}
-                  className={cn(
-                    'flex items-start gap-3 rounded-xl px-2 py-3 transition',
-                    item.locked ? 'opacity-70 hover:bg-slate-50/60' : 'hover:bg-slate-50',
-                  )}
+                  className="flex items-start gap-3 rounded-xl px-2 py-3 transition hover:bg-slate-50"
                 >
                   <span
                     className={cn(
                       'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
                       item.done
                         ? 'bg-brand-600 text-white'
-                        : item.locked
-                          ? 'bg-slate-100 text-slate-400'
-                          : 'bg-slate-100 text-slate-400 ring-1 ring-inset ring-slate-200',
+                        : 'bg-slate-100 text-slate-400 ring-1 ring-inset ring-slate-200',
                     )}
                   >
-                    {item.done ? <Check className="h-3.5 w-3.5" /> : item.locked ? <Lock className="h-3 w-3" /> : <Circle className="h-2.5 w-2.5 fill-current" />}
+                    {item.done ? <Check className="h-3.5 w-3.5" /> : <Circle className="h-2.5 w-2.5 fill-current" />}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className={cn('text-[13.5px] font-semibold', item.done ? 'text-slate-500' : 'text-slate-900')}>
                         {item.title}
                       </span>
-                      {item.locked ? <Badge tone="slate">Phase {item.phase}</Badge> : null}
                       {item.done ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700">
                           <CheckCircle2 className="h-3 w-3" /> Done
@@ -474,61 +446,18 @@ export function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <div>
-                <CardTitle>Delivery roadmap</CardTitle>
-                <CardDescription>Seven phases, shipped in order.</CardDescription>
-              </div>
-              <Link to="/roadmap" className="text-[12.5px] font-semibold text-brand-700 hover:text-brand-800">
-                Open roadmap
-              </Link>
-            </CardHeader>
-            <CardContent className="pt-3">
-              <ol className="relative space-y-1 before:absolute before:inset-y-2 before:left-[13px] before:w-px before:bg-slate-100">
-                {phases.map((phase) => {
-                  const isLive = livePhases.includes(phase)
-                  const isNext = phase === nextPhase
-                  return (
-                    <li key={phase.number} className="relative flex gap-3 rounded-xl px-2 py-2.5 transition hover:bg-slate-50">
-                      <span
-                        className={cn(
-                          'z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ring-4 ring-white',
-                          isLive
-                            ? 'bg-brand-600 text-white'
-                            : isNext
-                              ? 'bg-amber-100 text-amber-700'
-                              : 'bg-slate-100 text-slate-500',
-                        )}
-                      >
-                        {isLive ? <Check className="h-3.5 w-3.5" /> : phase.number}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-[13.5px] font-semibold text-slate-900">{phase.title}</p>
-                          {isLive ? <Badge tone="brand">Live now</Badge> : isNext ? <Badge tone="amber">Next up</Badge> : <Badge tone="slate">Planned</Badge>}
-                        </div>
-                        <p className="mt-0.5 text-[12.5px] text-slate-500">{phase.summary}</p>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ol>
-            </CardContent>
-          </Card>
         </div>
 
         <div className="space-y-6">
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>New in Phase 7</CardTitle>
-                <CardDescription>The shop now has a public face and an outbox.</CardDescription>
+                <CardTitle>Shortcuts</CardTitle>
+                <CardDescription>Straight to the jobs you do most.</CardDescription>
               </div>
-              <Badge tone="brand">Live</Badge>
             </CardHeader>
             <CardContent className="space-y-1 pt-2">
-              {phaseSevenLinks.map((link) => (
+              {shortcuts.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
