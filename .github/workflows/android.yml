@@ -71,14 +71,32 @@ jobs:
           fi
 
       - name: Collect APKs and checksums
+        shell: bash
         run: |
           set -euo pipefail
+          echo "--- APK outputs ---" > /tmp/list.txt
+          find android/app/build/outputs -name '*.apk' -print >> /tmp/list.txt 2>&1 || true
+          cat /tmp/list.txt
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/seba-bazar-v1.0.0-debug.apk"
-          cp android/app/build/outputs/apk/release/app-release.apk "dist/seba-bazar-v1.0.0-release.apk"
+          debug_apk=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1 || true)
+          release_apk=$(find android/app/build/outputs/apk/release -name 'app-release.apk' | head -1 || true)
+          if [ -z "$release_apk" ]; then
+            release_apk=$(find android/app/build/outputs/apk/release -name '*.apk' | head -1 || true)
+          fi
+          if [ -n "$debug_apk" ]; then
+            cp "$debug_apk" "dist/seba-bazar-v1.0.0-debug.apk"
+          fi
+          if [ -n "$release_apk" ]; then
+            cp "$release_apk" "dist/seba-bazar-v1.0.0-release.apk"
+          fi
+          if [ -z "$(ls -A dist)" ]; then
+            { echo "## No APKs found"; echo '```'; cat /tmp/list.txt; ls -R android/app/build/outputs | head -50; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh dist
           cat dist/SHA256SUMS.txt
+          { echo "## APK build"; echo '```'; cat /tmp/list.txt; ls -lh dist; cat dist/SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
