@@ -1,0 +1,49 @@
+name: Fetch brand assets (one-off)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Download brand assets from allsheba.com
+        run: |
+          set -euo pipefail
+          mkdir -p mobile/resources/source
+          BASE="https://allsheba.com"
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Mobile Safari/537.36"
+          fetch() {
+            echo "== $1"
+            curl -fsSL --retry 3 --retry-delay 2 --max-time 90 -A "$UA" "$1" -o "$2" || echo "WARN: failed $1"
+          }
+          fetch "$BASE/wp-content/uploads/2026/11/sheba-bazer-logo.png" mobile/resources/source/logo-mark.png
+          fetch "$BASE/wp-content/uploads/2026/11/Site-logo-footer.png" mobile/resources/source/logo-footer.png
+          fetch "$BASE/wp-content/uploads/2026/11/Glossy-Green-All-Sheba-Logo.png" mobile/resources/source/logo-glossy-green.png
+          fetch "$BASE/wp-content/uploads/2026/11/All-Sheba-White-Arc-Logo.png" mobile/resources/source/logo-white-arc.png
+          fetch "$BASE/" mobile/resources/source/homepage.html
+          fetch "$BASE/wp-json/wp/v2/media?search=logo&per_page=50&_fields=id,slug,title,source_url,media_details" mobile/resources/source/media-logo-search.json
+          fetch "$BASE/wp-json/wp/v2/media?search=app&per_page=50&_fields=id,slug,title,source_url,media_details" mobile/resources/source/media-app-search.json
+          ls -la mobile/resources/source
+          for f in mobile/resources/source/*; do echo "--- $f"; head -c 16 "$f" | od -An -tx1; done
+
+      - name: Commit assets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/resources/source
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit"
+          else
+            git commit -m "chore(mobile): fetch brand assets from allsheba.com"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
