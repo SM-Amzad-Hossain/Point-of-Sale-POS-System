@@ -35,6 +35,8 @@ import {
   Truck,
   Users,
   UsersRound,
+  Warehouse,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import type { ModuleKey } from '../lib/permissions'
@@ -49,12 +51,14 @@ export interface NavItem {
 
 export interface NavGroup {
   label: string
+  icon: LucideIcon
   items: NavItem[]
 }
 
 export const navigation: NavGroup[] = [
   {
     label: 'Overview',
+    icon: LayoutDashboard,
     items: [
       {
         label: 'Dashboard',
@@ -67,6 +71,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'Selling',
+    icon: ShoppingCart,
     items: [
       {
         label: 'POS Terminal',
@@ -100,6 +105,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'Catalogue',
+    icon: Package,
     items: [
       {
         label: 'Products',
@@ -126,6 +132,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'Purchasing',
+    icon: Truck,
     items: [
       {
         label: 'Purchase Vouchers',
@@ -152,6 +159,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'Inventory',
+    icon: Warehouse,
     items: [
       {
         label: 'Stock on Hand',
@@ -185,6 +193,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'Relationships',
+    icon: UsersRound,
     items: [
       {
         label: 'Customers',
@@ -204,6 +213,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'Finance',
+    icon: Wallet,
     items: [
       {
         label: 'Chart of Accounts',
@@ -251,6 +261,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'Insights',
+    icon: FileBarChart,
     items: [
       {
         label: 'Sales Report',
@@ -291,6 +302,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'Website',
+    icon: Globe2,
     items: [
       {
         label: 'Website Content',
@@ -324,6 +336,7 @@ export const navigation: NavGroup[] = [
   },
   {
     label: 'System',
+    icon: Settings2,
     items: [
       {
         label: 'Backup & exports',
