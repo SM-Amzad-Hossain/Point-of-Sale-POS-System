@@ -9,7 +9,7 @@ export function NotFound() {
       </span>
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">Page not found</h1>
       <p className="mt-1.5 max-w-sm text-sm text-slate-500">
-        That route does not exist yet. Check the roadmap to see which phase introduces it.
+        That page does not exist. Check the address, or head back to the dashboard.
       </p>
       <Link
         to="/dashboard"

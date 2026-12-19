@@ -17,7 +17,7 @@ export const supabase = createClient(url, anonKey, {
   },
 })
 
-/** Lightweight activity trail used by every module in later phases. */
+/** Lightweight activity trail written by every module. */
 export async function logActivity(
   action: string,
   entity: string,

@@ -8,7 +8,6 @@ import { Activity } from './pages/Activity'
 import { BarcodeStudio } from './pages/BarcodeStudio'
 import { Branches } from './pages/Branches'
 import { Categories } from './pages/Categories'
-import { ComingSoon } from './pages/ComingSoon'
 import { Customers } from './pages/Customers'
 import { Dashboard } from './pages/Dashboard'
 import { Login } from './pages/Login'
@@ -16,7 +15,6 @@ import { NoAccess } from './pages/NoAccess'
 import { NotFound } from './pages/NotFound'
 import { Products } from './pages/Products'
 import { Profile } from './pages/Profile'
-import { Roadmap } from './pages/Roadmap'
 import { SettingsBusiness } from './pages/SettingsBusiness'
 import { Suppliers } from './pages/Suppliers'
 import { Signup } from './pages/Signup'
@@ -54,7 +52,6 @@ import { WebsiteContent } from './pages/website/WebsiteContent'
 import { WebsiteInbox } from './pages/website/WebsiteInbox'
 import { WebsiteNotifications } from './pages/website/WebsiteNotifications'
 import { BackupExports } from './pages/website/BackupExports'
-import { allNavItems } from './modules/navigation'
 
 function RequireAuth() {
   const { session, loading, profile } = useAuth()
@@ -71,8 +68,6 @@ function RequireModule({ module, children }: { module: ModuleKey; children: Reac
 }
 
 export default function App() {
-  const soonRoutes = allNavItems.filter((item) => item.status === 'soon')
-
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
@@ -95,7 +90,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
-          <Route path="roadmap" element={<Roadmap />} />
+          <Route path="roadmap" element={<Navigate to="/dashboard" replace />} />
           <Route path="profile" element={<Profile />} />
 
           <Route
@@ -385,17 +380,6 @@ export default function App() {
             }
           />
 
-          {soonRoutes.map((item) => (
-            <Route
-              key={item.to}
-              path={item.to.replace(/^\//, '')}
-              element={
-                <RequireModule module={item.module}>
-                  <ComingSoon item={item} />
-                </RequireModule>
-              }
-            />
-          ))}
 
           <Route path="*" element={<NotFound />} />
         </Route>
