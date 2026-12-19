@@ -30,7 +30,7 @@ const roleOrder: Record<UserRole, string[]> = {
 const isUnder = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`)
 const menuId = (label: string) => `menu-${label.replace(/\s+/g, '-').toLowerCase()}`
 
-/** The side panel WordPress shows when you hover a menu: it sits over the page, never pushes. */
+/** The panel WordPress shows on hover: it floats beside the sidebar and never pushes the list down. */
 function MenuFlyout({
   menu,
   bestMatch,
@@ -216,41 +216,33 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
 
               return (
                 <li key={group.label} className="group/menu relative">
-                  <div
-                    className={cn(rowClasses(Boolean(activeChild)), 'group-hover/menu:bg-white/[0.05]')}
+                  <button
+                    type="button"
+                    onClick={() => toggleMenu(group.label)}
+                    aria-expanded={open}
+                    aria-controls={menuId(group.label)}
+                    className={cn(
+                      rowClasses(Boolean(activeChild)),
+                      'w-full gap-3 py-2 pl-2.5 pr-2 group-hover/menu:bg-white/[0.05]',
+                    )}
                   >
-                    {activeChild && !open ? (
+                    {activeChild ? (
                       <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-400" />
                     ) : null}
-                    <NavLink
-                      to={group.items[0].to}
-                      onClick={onCloseMobile}
-                      className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-2.5"
-                    >
-                      <group.icon
-                        className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-brand-300' : 'text-slate-500')}
-                      />
-                      <span className="truncate">{group.label}</span>
-                    </NavLink>
-
-                    {/* touch / small screens: tap the caret to expand inline */}
-                    <button
-                      type="button"
-                      onClick={() => toggleMenu(group.label)}
-                      aria-expanded={open}
-                      aria-controls={menuId(group.label)}
-                      aria-label={`${open ? 'Collapse' : 'Expand'} ${group.label}`}
-                      className="mr-1 shrink-0 rounded-md p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-slate-200 lg:hidden"
-                    >
-                      <ChevronRight className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-90')} />
-                    </button>
-
-                    {/* large screens: a quiet chevron hint; the menu itself opens on hover to the side */}
-                    <ChevronRight className="mr-2 hidden h-3.5 w-3.5 shrink-0 text-slate-600 lg:block" />
-                  </div>
+                    <group.icon
+                      className={cn('h-[18px] w-[18px] shrink-0', activeChild ? 'text-brand-300' : 'text-slate-500')}
+                    />
+                    <span className="flex-1 truncate text-left">{group.label}</span>
+                    <ChevronRight
+                      className={cn(
+                        'h-3.5 w-3.5 shrink-0 text-slate-600 transition-transform',
+                        open && 'rotate-90 text-slate-300',
+                      )}
+                    />
+                  </button>
 
                   {open ? (
-                    <ul id={menuId(group.label)} className="mt-0.5 space-y-0.5 pb-1 pl-3 lg:hidden">
+                    <ul id={menuId(group.label)} className="mt-0.5 space-y-0.5 pb-1 pl-3">
                       {group.items.map((item) => {
                         const active = item.to === bestMatch
                         return (
@@ -259,21 +251,24 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                               to={item.to}
                               onClick={onCloseMobile}
                               className={cn(
-                                'relative block rounded-lg py-1.5 pl-6 pr-2 text-[12.5px] leading-5 transition-colors',
+                                'flex items-center gap-2.5 rounded-lg py-1.5 pl-5 pr-2 text-[12.5px] leading-5 transition-colors',
                                 active
-                                  ? 'bg-brand-500/10 font-semibold text-brand-200 before:absolute before:left-2 before:top-1/2 before:h-1 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-brand-400'
+                                  ? 'bg-brand-500/10 font-semibold text-brand-200'
                                   : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
                               )}
                             >
-                              {item.label}
+                              <item.icon
+                                className={cn('h-3.5 w-3.5 shrink-0', active ? 'text-brand-300' : 'text-slate-500')}
+                              />
+                              <span className="truncate">{item.label}</span>
                             </NavLink>
                           </li>
                         )
                       })}
                     </ul>
-                  ) : null}
-
-                  <MenuFlyout menu={group} bestMatch={bestMatch} onNavigate={onCloseMobile} />
+                  ) : (
+                    <MenuFlyout menu={group} bestMatch={bestMatch} onNavigate={onCloseMobile} />
+                  )}
                 </li>
               )
             })}
