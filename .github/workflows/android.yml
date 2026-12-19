@@ -112,6 +112,13 @@ jobs:
             "$BT/aapt" dump badging "$APK" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^application-label:|^application-icon-|^launchable-activity:|uses-permission:" || true
             echo "--- apksigner verify ---"
             "$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1 | head -30 || true
+            if "$BT/apksigner" verify "$APK" >/dev/null 2>&1; then
+              echo "SIGNED: release APK signature verifies"
+              signed=1
+            else
+              echo "UNSIGNED: release APK signature does NOT verify"
+              signed=0
+            fi
             echo "--- contents ---"
             unzip -l "$APK" | grep -E "assets/|classes.dex|ic_launcher|splash_icon" | head -40 || true
             echo '```'
@@ -119,6 +126,10 @@ jobs:
           cat /tmp/verify.md >> "$GITHUB_STEP_SUMMARY"
           summary=$(cat /tmp/verify.md | tr '\n' ' ' | cut -c1-6000)
           echo "::warning title=APK verify::$summary"
+          if [ "${signed:-0}" != "1" ]; then
+            echo "::error title=APK verify::Release APK is not signed"
+            exit 1
+          fi
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4

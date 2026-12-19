@@ -3,12 +3,13 @@ apply plugin: 'com.android.application'
 // Release signing is read from Gradle properties (see android/keystore/README.md).
 // The defaults point at the project's own keystore so CI (and `./gradlew assembleRelease`)
 // works with no extra setup. Override with -PALLSHEBA_STORE_FILE=… etc. or env vars.
-def allshebaStoreFile = project.findProperty('ALLSHEBA_STORE_FILE') ?: 'keystore/allsheba-release.p12'
+def allshebaStoreFile = project.findProperty('ALLSHEBA_STORE_FILE') ?: "${rootDir}/keystore/allsheba-release.p12"
 def allshebaStorePassword = project.findProperty('ALLSHEBA_STORE_PASSWORD') ?: 'allsheba2026'
 def allshebaKeyAlias = project.findProperty('ALLSHEBA_KEY_ALIAS') ?: 'allsheba'
 def allshebaKeyPassword = project.findProperty('ALLSHEBA_KEY_PASSWORD') ?: allshebaStorePassword
 def releaseKeystore = file(allshebaStoreFile)
 def hasReleaseKeystore = releaseKeystore.exists()
+logger.lifecycle("Release keystore: ${releaseKeystore} (found: ${hasReleaseKeystore})")
 
 android {
     namespace = "com.allsheba.app"
