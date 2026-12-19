@@ -50,28 +50,39 @@ export function printReceipt(data: ReceiptData) {
     )
     .join('')
 
+  const paper = settings?.print_paper ?? '80mm'
+  const fontSize = settings?.print_font_size ?? 11
+  const bodyWidth = paper === '58mm' ? '48mm' : paper === '80mm' ? '70mm' : '180mm'
+  const pageSize = paper === 'a4' ? 'A4' : `${paper} auto`
+  const pageMargin = paper === 'a4' ? '12mm' : '4mm'
+  const showTax = settings?.print_show_tax !== false
+  const showLogo = Boolean(settings?.print_show_logo && settings?.logo_url)
+
   const html = `<!doctype html>
 <html><head><meta charset="utf-8"><title>${escapeHtml(sale.invoice_no)}</title>
 <style>
-  @page { size: 80mm auto; margin: 4mm; }
+  @page { size: ${pageSize}; margin: ${pageMargin}; }
   * { box-sizing: border-box; }
-  body { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; color: #111; width: 72mm; margin: 0 auto; }
-  h1 { font-size: 14px; margin: 0; text-align: center; letter-spacing: .02em; }
-  .muted { color: #555; text-align: center; font-size: 10px; margin: 2px 0; }
+  body { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: ${fontSize}px; color: #111; width: ${bodyWidth}; margin: 0 auto; }
+  h1 { font-size: 1.25em; margin: 0; text-align: center; letter-spacing: .02em; }
+  .muted { color: #555; text-align: center; font-size: 0.88em; margin: 2px 0; }
+  .logo { display: block; max-height: 14mm; max-width: 60%; margin: 0 auto 3mm; }
   .rule { border-top: 1px dashed #999; margin: 6px 0; }
   table { width: 100%; border-collapse: collapse; }
-  th { font-size: 9px; text-transform: uppercase; text-align: left; color: #555; border-bottom: 1px solid #999; padding-bottom: 2px; }
+  th { font-size: 0.8em; text-transform: uppercase; text-align: left; color: #555; border-bottom: 1px solid #999; padding-bottom: 2px; }
   th.r, td:nth-child(2), td:nth-child(3), td:nth-child(4) { text-align: right; }
-  td { font-size: 10.5px; padding: 1px 0; vertical-align: top; }
+  td { font-size: 0.95em; padding: 1px 0; vertical-align: top; }
   .row { display: flex; justify-content: space-between; padding: 1px 0; }
-  .strong { font-weight: 700; font-size: 12px; }
+  .strong { font-weight: 700; font-size: 1.08em; }
   .center { text-align: center; }
-  .footer { margin-top: 8px; text-align: center; font-size: 10px; color: #444; }
+  .footer { margin-top: 8px; text-align: center; font-size: 0.9em; color: #444; }
 </style></head>
 <body>
+  ${showLogo ? `<img class="logo" src="${escapeHtml(settings?.logo_url ?? '')}" alt="" />` : ''}
   <h1>${escapeHtml(settings?.business_name ?? 'Receipt')}</h1>
   ${settings?.address ? `<p class="muted">${escapeHtml(settings.address)}</p>` : ''}
   ${settings?.phone ? `<p class="muted">Tel ${escapeHtml(settings.phone)}</p>` : ''}
+  ${settings?.print_header_note ? `<p class="muted">${escapeHtml(settings.print_header_note)}</p>` : ''}
   <div class="rule"></div>
   <div class="row"><span>${escapeHtml(sale.invoice_no)}</span><span>${formatDate(sale.sold_at, 'dd MMM yyyy HH:mm')}</span></div>
   <div class="row"><span>${escapeHtml(branchName ?? '')}</span><span>${escapeHtml(cashierName ?? '')}</span></div>
@@ -84,7 +95,7 @@ export function printReceipt(data: ReceiptData) {
   <div class="rule"></div>
   <div class="row"><span>Subtotal</span><span>${money(sale.subtotal)}</span></div>
   ${Number(sale.discount) > 0 ? `<div class="row"><span>Discount</span><span>-${money(sale.discount)}</span></div>` : ''}
-  ${Number(sale.vat_amount) > 0 ? `<div class="row"><span>VAT ${Number(sale.vat_percent)}%</span><span>${money(sale.vat_amount)}</span></div>` : ''}
+  ${showTax && Number(sale.vat_amount) > 0 ? `<div class="row"><span>VAT ${Number(sale.vat_percent)}%</span><span>${money(sale.vat_amount)}</span></div>` : ''}
   <div class="row strong"><span>TOTAL ${currencySymbol}</span><span>${money(sale.total)}</span></div>
   <div class="rule"></div>
   ${paymentRows}

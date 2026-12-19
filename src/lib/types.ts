@@ -21,6 +21,15 @@ export interface AppSettings {
   low_stock_threshold: number
   fiscal_year_start_month: number
   receipt_footer: string | null
+  theme_mode: 'light' | 'dark' | 'system'
+  accent_color: 'emerald' | 'blue' | 'violet' | 'amber' | 'rose'
+  ui_density: 'comfortable' | 'compact'
+  reduce_motion: boolean
+  print_paper: '58mm' | '80mm' | 'a4'
+  print_font_size: number
+  print_header_note: string | null
+  print_show_logo: boolean
+  print_show_tax: boolean
   created_at: string
   updated_at: string
 }
